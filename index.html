@@ -11,7 +11,6 @@
     --brand-700: #0e6ba8;
     --brand-100: #e0f2fe;
     --brand-50: #f0f9ff;
-
     --bg: #f1f5f9;
     --surface: #ffffff;
     --surface-alt: #f8fafc;
@@ -1169,7 +1168,7 @@
         document.getElementById('errorBox').style.display = 'block';
         document.getElementById('errorMsg').textContent = (err && err.message) ? err.message : String(err);
       })
-      .obterDadosDashboard(Boolean(forcar));
+      .obterDadosIndex(Boolean(forcar));
   }
 
   function inicializarControles() {
