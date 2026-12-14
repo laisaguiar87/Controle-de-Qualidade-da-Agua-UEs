@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Qualidade da Água — SACs Palmas/TO</title>
+<style>
+  :root {
+    --brand-900: #08334a;
+    --brand-800: #0b4f71;
+    --brand-700: #0e6ba8;
+    --brand-100: #e0f2fe;
+    --brand-50: #f0f9ff;
+
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #dbe4ee;
+    --text: #0f172a;
+    --muted: #64748b;
+
+    --ok-text: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #86efac;
+
+    --warn-text: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #fcd34d;
+
+    --err-text: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #fca5a5;
+
+    --pend-text: #475569;
+    --pend-bg: #f1f5f9;
+    --pend-border: #cbd5e1;
+
+    --radius: 12px;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Header institucional */
+  .topbar {
+    background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-800) 55%, var(--brand-700) 100%);
+    color: #fff;
+    padding: 16px 24px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .brand-title h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-title p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .meta-chip {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  }
+
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-white {
+    background: #fff;
+    color: var(--brand-800);
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-secondary {
+    background: var(--surface-alt);
+    color: var(--brand-800);
+    border: 1px solid var(--border);
+  }
+
+  /* Navegação por Abas */
+  .nav-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+
+  .nav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 13px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--brand-800);
+  }
+
+  .tab-btn.active {
+    color: var(--brand-800);
+    border-bottom-color: var(--brand-700);
+  }
+
+  /* Container principal */
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 24px 48px;
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Barra de filtros */
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .filter-item {
+    flex: 1 1 180px;
+    min-width: 160px;
+  }
+
+  .filter-item.wide {
+    flex: 2 1 280px;
+  }
+
+  .filter-item label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .filter-item select,
+  .filter-item input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+  }
+
+  .filter-item select:focus,
+  .filter-item input:focus {
+    outline: 2px solid var(--brand-100);
+    border-color: var(--brand-700);
+  }
+
+  /* Banner de alerta */
+  .alert-banner {
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .alert-banner.err {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: #7f1d1d;
+  }
+
+  .alert-banner.warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: #78350f;
+  }
+
+  .alert-banner.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: #14532d;
+  }
+
+  .alert-icon {
+    font-size: 20px;
+    line-height: 1.1;
+    flex-shrink: 0;
+  }
+
+  .alert-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+
+  .alert-desc {
+    font-size: 12px;
+  }
+
+  .alert-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-size: 12px;
+  }
+
+  /* KPIs */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--brand-700);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-card.ok { border-top-color: var(--ok-text); }
+  .kpi-card.warn { border-top-color: var(--warn-text); }
+  .kpi-card.err { border-top-color: var(--err-text); }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 5px 0 3px;
+    color: var(--text);
+  }
+
+  .kpi-card.err .kpi-value { color: var(--err-text); }
+  .kpi-card.warn .kpi-value { color: var(--warn-text); }
+  .kpi-card.ok .kpi-value { color: var(--ok-text); }
+
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    background: #e2e8f0;
+    border-radius: 999px;
+    height: 7px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--brand-700);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-fill.ok { background: var(--ok-text); }
+  .progress-fill.warn { background: var(--warn-text); }
+  .progress-fill.err { background: var(--err-text); }
+
+  /* Cards e Painéis */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-900);
+  }
+
+  .card-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Grids de Gráficos */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-box {
+    position: relative;
+    height: 270px;
+    width: 100%;
+  }
+
+  .chart-box.tall {
+    height: 310px;
+  }
+
+  /* Tabelas */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  .table-wrap.scrollable {
+    max-height: 540px;
+    overflow-y: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: #fff;
+  }
+
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #edf2f7;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    background: #f8fafc;
+    color: var(--brand-900);
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 2px solid var(--border);
+  }
+
+  tr:hover td { background: #f8fbff; }
+
+  tr.row-total td {
+    background: #eff6ff;
+    font-weight: 700;
+    border-top: 2px solid #bfdbfe;
+    color: var(--brand-900);
+  }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+
+  /* Badges / Pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .pill-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .pill-err { background: var(--err-bg); color: var(--err-text); }
+  .pill-pend { background: var(--pend-bg); color: var(--pend-text); }
+  .pill-info { background: var(--brand-100); color: var(--brand-800); }
+
+  /* Células Semestrais & Matriz */
+  .cell-val {
+    text-align: center;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 4px 6px;
+    display: inline-block;
+    min-width: 52px;
+    font-size: 11.5px;
+  }
+
+  .cell-ok { background: var(--ok-bg); color: var(--ok-text); }
+  .cell-err { background: var(--err-bg); color: var(--err-text); font-weight: 800; border: 1px solid var(--err-border); }
+  .cell-warn { background: var(--warn-bg); color: var(--warn-text); font-weight: 800; border: 1px solid var(--warn-border); }
+  .cell-pend { background: var(--pend-bg); color: var(--muted); font-weight: 500; }
+  .cell-inativo { background: #e2e8f0; color: #64748b; font-style: italic; }
+  .cell-info { background: var(--brand-50); color: var(--brand-800); }
+
+  /* Cobertura Mensal & Heatmap */
+  .cov-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  .cov-zero { background: #f1f5f9; color: #94a3b8; }
+  .cov-part { background: #e0f2fe; color: #0369a1; }
+  .cov-full { background: var(--ok-bg); color: var(--ok-text); }
+
+  .heat-cell {
+    border-radius: 6px;
+    padding: 5px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .heat-aus { background: var(--ok-bg); color: var(--ok-text); }
+  .heat-pres-err { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
+  .heat-pres-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+  .heat-pend { background: #f1f5f9; color: #94a3b8; font-weight: 500; }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Estados de Carregamento e Erro */
+  .state-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--muted);
+    margin: 24px auto;
+    max-width: 720px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid var(--brand-100);
+    border-top-color: var(--brand-700);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .footer-note {
+    margin-top: 20px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .topbar { padding: 14px 16px; }
+    .nav-inner { padding: 0 12px; }
+    .container { padding: 14px 12px 36px; }
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .chart-box { height: 240px; }
+  }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-title">
+        <div class="brand-icon">💧</div>
+        <div>
+          <h1>Qualidade da Água — Sistemas Alternativos Coletivos (SACs)</h1>
+          <p id="lblSubtitulo">Rede Municipal de Ensino de Palmas/TO (SEMED) • Portaria GM/MS nº 888/2021</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="meta-chip" id="lblAtualizado">Carregando dados...</span>
+        <button class="btn btn-ghost" onclick="exportarCsvAbaAtual()">⬇️ Exportar CSV</button>
+        <button class="btn btn-white" onclick="carregarDados(true)">🔄 Atualizar</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-wrap">
+    <div class="nav-inner">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="visaoGeral" onclick="mudarAba('visaoGeral')">1. Visão Geral (Panorama)</button>
+        <button class="tab-btn" data-tab="semanal" onclick="mudarAba('semanal')">2. Análises Semanais</button>
+        <button class="tab-btn" data-tab="mensal" onclick="mudarAba('mensal')">3. Análises Mensais</button>
+        <button class="tab-btn" data-tab="semestral" onclick="mudarAba('semestral')">4. Análises Semestrais</button>
+      </div>
+      <div class="legend-row" style="padding:6px 0;">
+        <span><span class="legend-dot" style="background:var(--ok-text)"></span>Normal</span>
+        <span><span class="legend-dot" style="background:var(--warn-text)"></span>Atenção</span>
+        <span><span class="legend-dot" style="background:var(--err-text)"></span>Alterado</span>
+        <span><span class="legend-dot" style="background:#94a3b8"></span>Pendente / Não coletado</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="loadingBox" class="state-box">
+      <div class="spinner"></div>
+      <div style="font-weight:700; color:var(--brand-900); font-size:15px;">Lendo dados da planilha SACs Palmas/TO...</div>
+      <div style="margin-top:6px;">Consolidando abas Semanal, Mensal, Semestral e Parâmetros VMP.</div>
+    </div>
+
+    <div id="errorBox" class="state-box" style="display:none; border-color:var(--err-border); background:#fff5f5; color:#7f1d1d;">
+      <div style="font-size:28px; margin-bottom:8px;">⚠️</div>
+      <div style="font-weight:700; font-size:15px; margin-bottom:6px;">Erro ao carregar dados da planilha</div>
+      <div id="errorMsg" style="font-size:12.5px; text-align:left; background:#fff; padding:12px; border-radius:8px; border:1px solid var(--err-border); margin-bottom:12px;"></div>
+      <button class="btn btn-secondary" onclick="carregarDados(true)">Tentar novamente</button>
+    </div>
+
+    <div id="appContent" style="display:none;">
+      <!-- ==================== ABA 1: VISÃO GERAL (PANORAMA) ==================== -->
+      <section id="tab-visaoGeral" class="tab-pane active">
+        <div class="filter-bar">
+          <div class="filter-item wide">
+            <label for="fGlobalUnidade">Filtro Global — Unidade Educacional</label>
+            <select id="fGlobalUnidade" onchange="renderizarVisaoGeral()">
+              <option value="">Todas as Unidades (6 unidades / 7 poços em operação)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label>Referência Normativa</label>
+            <input type="text" id="lblVmpResumo" readonly value="Portaria GM/MS nº 888/2021" style="background:var(--surface-alt); color:var(--muted);" />
+          </div>
+          <div class="filter-item">
+            <label>Responsável Técnica</label>
+            <input type="text" id="lblRespTecnica" readonly style="background:var(--surface-alt); color:var(--muted);" />
+          </div>
+        </div>
+
+        <div id="bannerAlerta"></div>
+
+        <div class="kpi-grid" id="kpiVisaoGeral"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Resumo de Execução e Conformidade por Unidade</h2>
+              <p class="card-subtitle">Consolidação das análises semanais (meta 48/poço), mensais (meta 24 blocos/poço) e laudos semestrais (meta 2/poço).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unidade Educacional</th>
+                  <th class="center">SISAGUA</th>
+                  <th class="center">Poços Oper.</th>
+                  <th class="center">Semanal (Vál./Prev.)</th>
+                  <th class="center">Semanal %</th>
+                  <th class="center">Mensal (Vál./Prev.)</th>
+                  <th class="center">Mensal %</th>
+                  <th class="center">Semestral (Laudos)</th>
+                  <th class="center">Semestral %</th>
+                  <th class="center">❌ Alterados</th>
+                  <th class="center">⚠️ Atenção</th>
+                </tr>
+              </thead>
+              <tbody id="tbResumoUnidades"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cobertura Mensal das Coletas Semanais (Jan a Dez)</h2>
+              <p class="card-subtitle">Quantidade de semanas completas registradas por mês (meta: 4 coletas/mês por unidade).</p>
+            </div>
+            <div class="legend-row">
+              <span><span class="legend-dot" style="background:var(--ok-bg); border:1px solid var(--ok-border)"></span>Meta atingida (≥ 4)</span>
+              <span><span class="legend-dot" style="background:#e0f2fe; border:1px solid #bae6fd"></span>Parcial (1–3)</span>
+              <span><span class="legend-dot" style="background:#f1f5f9; border:1px solid #cbd5e1"></span>Sem coleta (0)</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unidade Educacional</th>
+                  <th class="center">Jan</th><th class="center">Fev</th><th class="center">Mar</th>
+                  <th class="center">Abr</th><th class="center">Mai</th><th class="center">Jun</th>
+                  <th class="center">Jul</th><th class="center">Ago</th><th class="center">Set</th>
+                  <th class="center">Out</th><th class="center">Nov</th><th class="center">Dez</th>
+                  <th class="center">Total Ano</th>
+                </tr>
+              </thead>
+              <tbody id="tbCoberturaMensal"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: ANÁLISES SEMANAIS ==================== -->
+      <section id="tab-semanal" class="tab-pane">
+        <div class="filter-bar">
+          <div class="filter-item wide">
+            <label for="fSemUnidade">Unidade Educacional</label>
+            <select id="fSemUnidade" onchange="aoMudarUnidadeSemanal()">
+              <option value="">Todas as Unidades</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fSemPoco">Poço</label>
+            <select id="fSemPoco" onchange="renderizarSemanal()">
+              <option value="">Todos os Poços</option>
+              <option value="P1">Poço 1 (P1)</option>
+              <option value="P2">Poço 2 (P2)</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fSemSituacao">Situação</label>
+            <select id="fSemSituacao" onchange="renderizarSemanal()">
+              <option value="">Todas (inclui Pendentes)</option>
+              <option value="COLETADAS">Somente Coletadas</option>
+              <option value="NORMAL">Normal</option>
+              <option value="ATENCAO">Atenção</option>
+              <option value="ALTERADO">Alterado</option>
+              <option value="INCOMPLETO">Incompleto</option>
+              <option value="PENDENTE">Pendente / Não coletado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiSemanal"></div>
+
+        <div class="chart-grid-3">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Evolução Semanal — Turbidez (uT)</h3>
+                <p class="card-subtitle">Linhas tracejadas: VMP ≤ 5,0 uT e Meta ≤ 1,0 uT (sem plotar pendentes)</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartSemTurbidez"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Evolução Semanal — Cloro Livre (mg/L)</h3>
+                <p class="card-subtitle">Faixa VMP: 0,2 a 5,0 mg/L (recomendado ≤ 2,0 mg/L)</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartSemCloro"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Evolução Semanal — pH</h3>
+                <p class="card-subtitle">Faixa de referência: 6,0 a 9,5</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartSemPh"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Conformidade das Coletas Semanais por Unidade Educacional</h3>
+              <p class="card-subtitle">Proporção de registros Normais, em Atenção e Alterados (além de Incompletos quando houver).</p>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chartSemStatus"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Registros Detalhados — Análises Semanais</h3>
+              <p class="card-subtitle" id="lblContagemSemanal">0 registros exibidos</p>
+            </div>
+          </div>
+          <div class="table-wrap scrollable">
+            <table>
+              <thead>
+                <tr>
+                  <th>Unidade / Poço</th>
+                  <th class="center">Sem.</th>
+                  <th>Período</th>
+                  <th class="center">Data Coleta</th>
+                  <th class="num">Turbidez (uT)</th>
+                  <th class="num">Cloro Livre (mg/L)</th>
+                  <th class="num">pH</th>
+                  <th class="center">Situação</th>
+                  <th>Fora do padrão</th>
+                  <th>Responsável</th>
+                  <th>Observações / Ação corretiva</th>
+                </tr>
+              </thead>
+              <tbody id="tbSemanal"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: ANÁLISES MENSAIS ==================== -->
+      <section id="tab-mensal" class="tab-pane">
+        <div class="filter-bar">
+          <div class="filter-item wide">
+            <label for="fMenUnidade">Unidade Educacional</label>
+            <select id="fMenUnidade" onchange="renderizarMensal()">
+              <option value="">Todas as Unidades</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fMenMes">Mês</label>
+            <select id="fMenMes" onchange="renderizarMensal()">
+              <option value="">Todos os Meses</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fMenPonto">Ponto de Coleta</label>
+            <select id="fMenPonto" onchange="renderizarMensal()">
+              <option value="TODOS">Todos (Captação e Saída)</option>
+              <option value="CAPTACAO">Captação (Água Bruta)</option>
+              <option value="SAIDA">Saída do Tratamento</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fMenSituacao">Situação</label>
+            <select id="fMenSituacao" onchange="renderizarMensal()">
+              <option value="">Todas (inclui Pendentes)</option>
+              <option value="COLETADAS">Somente Coletadas</option>
+              <option value="NORMAL">Normal</option>
+              <option value="ATENCAO">Atenção</option>
+              <option value="ALTERADO">Alterado</option>
+              <option value="INCOMPLETO">Incompleto</option>
+              <option value="PENDENTE">Pendente / Não coletado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiMensal"></div>
+
+        <div class="chart-grid-2">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Saída do Tratamento — Cor Aparente (uH)</h3>
+                <p class="card-subtitle">VMP ≤ 15,0 uH (Anexo 11 — Portaria GM/MS nº 888/2021)</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartMenCor"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Saída do Tratamento — Turbidez (uT)</h3>
+                <p class="card-subtitle">VMP ≤ 5,0 uT e Meta ≤ 1,0 uT</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartMenTurb"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Saída do Tratamento — Cloro Residual Livre (mg/L)</h3>
+                <p class="card-subtitle">Faixa VMP: 0,2 a 5,0 mg/L (recomendado ≤ 2,0 mg/L)</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartMenCloro"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Saída do Tratamento — pH</h3>
+                <p class="card-subtitle">Faixa de referência: 6,0 a 9,5</p>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="chartMenPh"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Painel de Indicadores Microbiológicos (Heatmap &amp; Resumo)</h3>
+              <p class="card-subtitle">Comparativo mensal de presença/ausência de <em>E. coli</em> (Captação e Saída) e Coliformes Totais (Saída).</p>
+            </div>
+            <div class="filter-item" style="flex:0 0 260px; margin:0;">
+              <select id="fMenMicroIndicador" onchange="renderizarHeatmapMicro()">
+                <option value="TODOS">Todos os 3 indicadores (Captação + Saída)</option>
+                <option value="CAP_ECOLI">Captação — E. coli (100 mL)</option>
+                <option value="SAI_COLI">Saída — Coliformes Totais</option>
+                <option value="SAI_ECOLI">Saída — E. coli (100 mL)</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-grid-2" style="grid-template-columns: 2fr 1fr; align-items:start;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Unidade / Poço</th>
+                    <th class="center">Jan</th><th class="center">Fev</th><th class="center">Mar</th>
+                    <th class="center">Abr</th><th class="center">Mai</th><th class="center">Jun</th>
+                    <th class="center">Jul</th><th class="center">Ago</th><th class="center">Set</th>
+                    <th class="center">Out</th><th class="center">Nov</th><th class="center">Dez</th>
+                  </tr>
+                </thead>
+                <tbody id="tbHeatmapMicro"></tbody>
+              </table>
+            </div>
+            <div class="chart-box"><canvas id="chartMenMicroBar"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Registros Detalhados — Análises Mensais</h3>
+              <p class="card-subtitle" id="lblContagemMensal">0 registros exibidos</p>
+            </div>
+          </div>
+          <div class="table-wrap scrollable">
+            <table>
+              <thead id="thMensal"></thead>
+              <tbody id="tbMensal"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: ANÁLISES SEMESTRAIS ==================== -->
+      <section id="tab-semestral" class="tab-pane">
+        <div class="filter-bar">
+          <div class="filter-item">
+            <label for="fSemesSemestre">Semestre</label>
+            <select id="fSemesSemestre" onchange="renderizarSemestral()">
+              <option value="1">1º Semestre</option>
+              <option value="2">2º Semestre</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fSemesPonto">Unidade / Poço</label>
+            <select id="fSemesPonto" onchange="renderizarSemestral()">
+              <option value="">Todos os Pontos (AT a ML)</option>
+              <option value="AT">AT — ETI Aprígio Thomaz</option>
+              <option value="JB">JB — ETI João Beltrão</option>
+              <option value="MF">MF — ETI Marcos Freire</option>
+              <option value="FB-P1">FB-P1 — Fidêncio Bogo (Poço 1)</option>
+              <option value="FB-P2">FB-P2 — Fidêncio Bogo (Poço 2)</option>
+              <option value="SR-P1">SR-P1 — Sueli Reche (Poço 1)</option>
+              <option value="SR-P2">SR-P2 — Sueli Reche (Poço 2 - Inativo)</option>
+              <option value="ML">ML — ETI Margarida Lemos</option>
+            </select>
+          </div>
+          <div class="filter-item wide">
+            <label for="fSemesGrupo">Grupo de Parâmetros</label>
+            <select id="fSemesGrupo" onchange="renderizarSemestral()">
+              <option value="">Todos os Grupos</option>
+              <option value="INORGANICAS">Substâncias inorgânicas</option>
+              <option value="ORGANICAS">Substâncias orgânicas</option>
+              <option value="AGROTOXICOS">Agrotóxicos</option>
+              <option value="SUBPRODUTOS">Desinfetantes / Subprodutos</option>
+              <option value="RADIOATIVIDADE">Radioatividade</option>
+              <option value="ORGANOLEPTICOS">Organolépticos</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <label for="fSemesSituacao">Situação</label>
+            <select id="fSemesSituacao" onchange="renderizarSemestral()">
+              <option value="">Todos os parâmetros</option>
+              <option value="NAO_CONFORMES">Apenas acima do VMP / triagem</option>
+              <option value="NORMAIS">Apenas Normais (≤ VMP)</option>
+              <option value="PENDENTES">Com pendência de lançamento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="kpiSemestral"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Laudos Laboratoriais por Ponto de Amostragem</h3>
+              <p class="card-subtitle">Status de operação, data da coleta, número do laudo e preenchimento dos parâmetros obrigatórios.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ponto</th>
+                  <th>Unidade Educacional</th>
+                  <th class="center">Em Operação</th>
+                  <th class="center">Data da Coleta</th>
+                  <th class="center">Laudo Lab. Nº</th>
+                  <th class="center">Preenchimento</th>
+                  <th class="center">&gt; VMP</th>
+                  <th class="center">&gt; Triagem Radioat.</th>
+                </tr>
+              </thead>
+              <tbody id="tbSemestralLaudos"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Matriz Comparativa de Parâmetros Semestrais</h3>
+              <p class="card-subtitle" id="lblContagemSemestral">Valores medidos lado a lado por unidade/poço. Vermelho = &gt; VMP; Amarelo = acima da triagem de radioatividade.</p>
+            </div>
+          </div>
+          <div class="table-wrap scrollable">
+            <table>
+              <thead id="thSemestral"></thead>
+              <tbody id="tbSemestral"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-note">
+      Secretaria Municipal da Educação de Palmas (SEMED) • Controle da Qualidade da Água para Consumo Humano (SACs) • Portaria GM/MS nº 888/2021
+    </div>
+  </main>
+
+<script>
+  let DADOS = null;
+  let ABA_ATUAL = 'visaoGeral';
+  const CHARTS = {};
+
+  const CORES_PONTO = {
+    'AT': '#0e6ba8',
+    'JB': '#0284c7',
+    'MF': '#7c3aed',
+    'FB': '#0d9488',
+    'FB-P1': '#0d9488',
+    'FB-P2': '#d97706',
+    'SR': '#e11d48',
+    'SR-P1': '#e11d48',
+    'SR-P2': '#64748b',
+    'ML': '#1d4ed8'
+  };
+
+  /**
+   * Plugin Chart.js para desenhar linhas tracejadas de referência (VMP / Metas).
+   */
+  const referenceLinesPlugin = {
+    id: 'referenceLines',
+    afterDatasetsDraw(chart) {
+      const lines = chart.options && chart.options.plugins && chart.options.plugins.referenceLines;
+      if (!lines || !lines.length) return;
+      const yScale = chart.scales && chart.scales.y;
+      const area = chart.chartArea;
+      if (!yScale || !area) return;
+
+      const ctx = chart.ctx;
+      ctx.save();
+      lines.forEach(function (ln) {
+        if (typeof ln.value !== 'number' || isNaN(ln.value)) return;
+        const yPos = yScale.getPixelForValue(ln.value);
+        if (yPos < area.top - 4 || yPos > area.bottom + 4) return;
+
+        ctx.beginPath();
+        ctx.setLineDash(ln.dash || [6, 4]);
+        ctx.lineWidth = ln.width || 1.6;
+        ctx.strokeStyle = ln.color || '#dc2626';
+        ctx.moveTo(area.left, yPos);
+        ctx.lineTo(area.right, yPos);
+        ctx.stroke();
+
+        if (ln.label) {
+          ctx.setLineDash([]);
+          ctx.font = '600 10px Inter, Segoe UI, Arial, sans-serif';
+          const textW = ctx.measureText(ln.label).width;
+          const padX = 5;
+          const boxW = textW + padX * 2;
+          const boxH = 15;
+          const labelX = area.right - boxW - 4;
+          const labelY = Math.max(area.top + 2, Math.min(yPos - boxH - 2, area.bottom - boxH - 2));
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.fillRect(labelX, labelY, boxW, boxH);
+          ctx.fillStyle = ln.color || '#dc2626';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ln.label, labelX + padX, labelY + boxH / 2);
+        }
+      });
+      ctx.restore();
+    }
+  };
+
+  Chart.register(referenceLinesPlugin);
+
+  window.addEventListener('DOMContentLoaded', function () {
+    carregarDados(false);
+  });
+
+  function carregarDados(forcar) {
+    document.getElementById('loadingBox').style.display = 'block';
+    document.getElementById('errorBox').style.display = 'none';
+    document.getElementById('appContent').style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(function (res) {
+        DADOS = res;
+        inicializarControles();
+        renderizarTudo();
+        document.getElementById('loadingBox').style.display = 'none';
+        document.getElementById('appContent').style.display = 'block';
+      })
+      .withFailureHandler(function (err) {
+        document.getElementById('loadingBox').style.display = 'none';
+        document.getElementById('errorBox').style.display = 'block';
+        document.getElementById('errorMsg').textContent = (err && err.message) ? err.message : String(err);
+      })
+      .obterDadosDashboard(Boolean(forcar));
+  }
+
+  function inicializarControles() {
+    const meta = DADOS.meta || {};
+    const vmp = DADOS.vmp || {};
+
+    document.getElementById('lblAtualizado').textContent = 'Atualizado em ' + (DADOS.geradoEm || '—');
+    document.getElementById('lblSubtitulo').textContent =
+      'Rede Municipal de Ensino de Palmas/TO (SEMED) • Ano Ref. ' + (vmp.anoRef || 2027) + ' • Portaria GM/MS nº 888/2021';
+    document.getElementById('lblRespTecnica').value = meta.responsavelTecnica || 'Dra. Laís Aguiar da Silveira Mendes';
+    document.getElementById('lblVmpResumo').value =
+      'Turbidez ≤ ' + fmtNum(vmp.turbMax) + ' uT | Cloro ' + fmtNum(vmp.cloroMin) + '–' + fmtNum(vmp.cloroMax) + ' mg/L | pH ' + fmtNum(vmp.phMin) + '–' + fmtNum(vmp.phMax);
+
+    // Preencher dropdowns de unidades
+    const optsUnid = DADOS.unidades.map(function (u) {
+      const tagPoco = u.pocosOperacao > 1 ? ' (2 poços)' : ' (1 poço)';
+      return '<option value="' + esc(u.sigla) + '">' + esc(u.sigla + ' — ' + u.nome + tagPoco) + '</option>';
+    }).join('');
+
+    const totalPocos = DADOS.unidades.reduce(function (acc, u) { return acc + u.pocosOperacao; }, 0);
+    document.getElementById('fGlobalUnidade').innerHTML =
+      '<option value="">Todas as Unidades (' + DADOS.unidades.length + ' unidades / ' + totalPocos + ' poços em operação)</option>' + optsUnid;
+    document.getElementById('fSemUnidade').innerHTML = '<option value="">Todas as Unidades</option>' + optsUnid;
+    document.getElementById('fMenUnidade').innerHTML = '<option value="">Todas as Unidades</option>' + optsUnid;
+
+    // Preencher meses (Mensal)
+    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    document.getElementById('fMenMes').innerHTML = '<option value="">Todos os Meses</option>' +
+      meses.map(function (m, idx) { return '<option value="' + idx + '">' + m + '</option>'; }).join('');
+  }
+
+  function mudarAba(abaId) {
+    ABA_ATUAL = abaId;
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === abaId);
+    });
+    document.querySelectorAll('.tab-pane').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'tab-' + abaId);
+    });
+    // Redimensiona gráficos visíveis ao trocar de aba
+    Object.keys(CHARTS).forEach(function (k) {
+      if (CHARTS[k]) CHARTS[k].resize();
+    });
+  }
+
+  function renderizarTudo() {
+    renderizarVisaoGeral();
+    renderizarSemanal();
+    renderizarMensal();
+    renderizarSemestral();
+  }
+
+  /* ==========================================================================
+   * ABA 1 — VISÃO GERAL (PANORAMA)
+   * ========================================================================== */
+  function calcularResumoPorUnidade() {
+    const sem1 = (DADOS.semestral && DADOS.semestral.resumoPorSemestre && DADOS.semestral.resumoPorSemestre[1]) || { pontos: {} };
+    const sem2 = (DADOS.semestral && DADOS.semestral.resumoPorSemestre && DADOS.semestral.resumoPorSemestre[2]) || { pontos: {} };
+
+    return DADOS.unidades.map(function (u) {
+      // Semanal: registros ativos da unidade
+      const regSem = DADOS.semanal.filter(function (r) { return r.unidade === u.sigla && r.pocoAtivo; });
+      const semValidas = regSem.filter(function (r) { return r.status === 'NORMAL' || r.status === 'ATENCAO' || r.status === 'ALTERADO'; }).length;
+      const semPrevistas = 48 * u.pocosOperacao;
+      const semPct = semPrevistas > 0 ? Math.min(100, (semValidas / semPrevistas) * 100) : 0;
+
+      // Cobertura semanal mensal (Jan..Dez): semanas completas da unidade por mês
+      const coberturaMes = new Array(12).fill(0);
+      const porSemana = {};
+      regSem.forEach(function (r) {
+        if (!porSemana[r.semana]) porSemana[r.semana] = [];
+        porSemana[r.semana].push(r);
+      });
+      Object.keys(porSemana).forEach(function (semKey) {
+        const lista = porSemana[semKey];
+        const todosValidos = lista.length === u.pocosOperacao && lista.every(function (r) {
+          return r.mesIdx !== null && (r.status === 'NORMAL' || r.status === 'ATENCAO' || r.status === 'ALTERADO');
+        });
+        if (todosValidos && lista[0].mesIdx !== null) {
+          coberturaMes[lista[0].mesIdx] += 1;
+        }
+      });
+
+      // Mensal: blocos captação + saída válidos
+      const regMen = DADOS.mensal.filter(function (r) { return r.unidade === u.sigla && r.pocoAtivo; });
+      let menValidas = 0;
+      let menAlterados = 0;
+      let menAtencao = 0;
+      regMen.forEach(function (r) {
+        if (r.statusCaptacao === 'NORMAL' || r.statusCaptacao === 'ATENCAO') menValidas++;
+        if (r.statusCaptacao === 'ATENCAO') menAtencao++;
+        if (r.statusSaida === 'NORMAL' || r.statusSaida === 'ATENCAO' || r.statusSaida === 'ALTERADO') menValidas++;
+        if (r.statusSaida === 'ALTERADO') menAlterados++;
+        if (r.statusSaida === 'ATENCAO') menAtencao++;
+      });
+      const menPrevistas = 24 * u.pocosOperacao;
+      const menPct = menPrevistas > 0 ? Math.min(100, (menValidas / menPrevistas) * 100) : 0;
+
+      // Semestral: laudos & alertas dos pontos da unidade
+      const ptsUnidade = u.pocosTotal > 1 ? [u.sigla + '-P1', u.sigla + '-P2'] : [u.sigla];
+      let semesLaudos = 0;
+      let semesPrevistos = 0;
+      let semesVmp = 0;
+      let semesTriagem = 0;
+      ptsUnidade.forEach(function (pt) {
+        [sem1, sem2].forEach(function (sObj) {
+          const pInfo = sObj.pontos ? sObj.pontos[pt] : null;
+          if (pInfo && pInfo.ativo) {
+            semesPrevistos += 1;
+            if (pInfo.lancado) semesLaudos += 1;
+            semesVmp += pInfo.acimaVmp || 0;
+            semesTriagem += pInfo.acimaTriagem || 0;
+          }
+        });
+      });
+      const semesPct = semesPrevistos > 0 ? Math.min(100, (semesLaudos / semesPrevistos) * 100) : 0;
+
+      const semAlterados = regSem.filter(function (r) { return r.status === 'ALTERADO'; }).length;
+      const semAtencao = regSem.filter(function (r) { return r.status === 'ATENCAO'; }).length;
+
+      return {
+        unidade: u,
+        pocosOperacao: u.pocosOperacao,
+        semValidas: semValidas,
+        semPrevistas: semPrevistas,
+        semPct: semPct,
+        menValidas: menValidas,
+        menPrevistas: menPrevistas,
+        menPct: menPct,
+        semesLaudos: semesLaudos,
+        semesPrevistos: semesPrevistos,
+        semesPct: semesPct,
+        alterados: semAlterados + menAlterados + semesVmp,
+        atencao: semAtencao + menAtencao + semesTriagem,
+        coberturaMes: coberturaMes,
+        coberturaTotal: coberturaMes.reduce(function (a, b) { return a + b; }, 0)
+      };
+    });
+  }
+
+  function coletarOcorrenciasAlerta(filtroUnidade) {
+    const alterados = [];
+    const atencoes = [];
+
+    DADOS.semanal.forEach(function (r) {
+      if (!r.pocoAtivo) return;
+      if (filtroUnidade && r.unidade !== filtroUnidade) return;
+      if (r.status === 'ALTERADO') {
+        alterados.push(r.pontoId + ' — Semanal (Sem. ' + r.semana + ', ' + (r.dataColeta || r.periodo) + '): ' + (r.foraPadrao || 'Fora do VMP'));
+      } else if (r.status === 'ATENCAO') {
+        atencoes.push(r.pontoId + ' — Semanal (Sem. ' + r.semana + ', ' + (r.dataColeta || r.periodo) + '): ' + (r.foraPadrao || 'Acima da meta'));
+      }
+    });
+
+    DADOS.mensal.forEach(function (r) {
+      if (!r.pocoAtivo) return;
+      if (filtroUnidade && r.unidade !== filtroUnidade) return;
+      if (r.statusSaida === 'ALTERADO') {
+        alterados.push(r.pontoId + ' — Mensal (' + r.mesNome + '): ' + (r.foraPadrao || 'Saída fora do VMP'));
+      } else if (r.statusCaptacao === 'ATENCAO' || r.statusSaida === 'ATENCAO') {
+        atencoes.push(r.pontoId + ' — Mensal (' + r.mesNome + '): ' + (r.foraPadrao || 'Em atenção'));
+      }
+    });
+
+    if (DADOS.semestral && DADOS.semestral.parametros) {
+      const pts = DADOS.semestral.pontos || [];
+      DADOS.semestral.parametros.forEach(function (p) {
+        [1, 2].forEach(function (sem) {
+          const map = sem === 1 ? p.sem1 : p.sem2;
+          pts.forEach(function (pt) {
+            if (filtroUnidade && pt.split('-')[0] !== filtroUnidade) return;
+            const cel = map[pt];
+            if (!cel) return;
+            if (cel.status === 'ACIMA_VMP') {
+              alterados.push(pt + ' — Semestral (' + sem + 'º sem.): ' + p.parametro + ' = ' + cel.display + ' ' + p.unidadeMedida + ' (VMP: ' + p.vmpTexto + ')');
+            } else if (cel.status === 'ACIMA_TRIAGEM') {
+              atencoes.push(pt + ' — Semestral (' + sem + 'º sem.): ' + p.parametro + ' = ' + cel.display + ' ' + p.unidadeMedida + ' (Triagem: ' + p.vmpTexto + ')');
+            }
+          });
+        });
+      });
+    }
+
+    return { alterados: alterados, atencoes: atencoes };
+  }
+
+  function renderizarVisaoGeral() {
+    const filtroUnid = document.getElementById('fGlobalUnidade').value;
+    const resumoTodos = calcularResumoPorUnidade();
+    const linhas = filtroUnid
+      ? resumoTodos.filter(function (x) { return x.unidade.sigla === filtroUnid; })
+      : resumoTodos;
+
+    const tot = linhas.reduce(function (a, x) {
+      a.pocos += x.pocosOperacao;
+      a.semV += x.semValidas;
+      a.semP += x.semPrevistas;
+      a.menV += x.menValidas;
+      a.menP += x.menPrevistas;
+      a.semesL += x.semesLaudos;
+      a.semesP += x.semesPrevistos;
+      a.alt += x.alterados;
+      a.ate += x.atencao;
+      return a;
+    }, { pocos: 0, semV: 0, semP: 0, menV: 0, menP: 0, semesL: 0, semesP: 0, alt: 0, ate: 0 });
+
+    const pctSem = tot.semP > 0 ? (tot.semV / tot.semP) * 100 : 0;
+    const pctMen = tot.menP > 0 ? (tot.menV / tot.menP) * 100 : 0;
+    const pctSemes = tot.semesP > 0 ? (tot.semesL / tot.semesP) * 100 : 0;
+
+    // Banner de Alerta
+    const oc = coletarOcorrenciasAlerta(filtroUnid);
+    const bannerEl = document.getElementById('bannerAlerta');
+    if (tot.alt > 0) {
+      bannerEl.innerHTML =
+        '<div class="alert-banner err">' +
+          '<div class="alert-icon">🚨</div>' +
+          '<div>' +
+            '<div class="alert-title">ATENÇÃO: ' + tot.alt + ' resultado(s) ❌ Alterado(s) identificado(s) — Comunicação imediata à Vigilância Sanitária</div>' +
+            '<div class="alert-desc">' + esc(DADOS.meta.condutaAlterado || 'Comunicar imediatamente a VIGIAGUA/SEMUS Palmas e adotar medidas corretivas e recoleta.') + '</div>' +
+            (oc.alterados.length ? '<ul class="alert-list">' + oc.alterados.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '') +
+          '</div>' +
+        '</div>';
+    } else if (tot.ate > 0) {
+      bannerEl.innerHTML =
+        '<div class="alert-banner warn">' +
+          '<div class="alert-icon">⚠️</div>' +
+          '<div>' +
+            '<div class="alert-title">Alerta Operacional: ' + tot.ate + ' resultado(s) em ⚠️ Atenção (sem resultados Alterados acima do VMP)</div>' +
+            '<div class="alert-desc">Resultados dentro do VMP, porém acima da meta/recomendação operacional. Verificar conduta preventiva nas abas correspondentes.</div>' +
+            (oc.atencoes.length ? '<ul class="alert-list">' + oc.atencoes.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '') +
+          '</div>' +
+        '</div>';
+    } else {
+      bannerEl.innerHTML =
+        '<div class="alert-banner ok">' +
+          '<div class="alert-icon">✅</div>' +
+          '<div>' +
+            '<div class="alert-title">Conformidade Plena no Escopo Selecionado</div>' +
+            '<div class="alert-desc">Nenhum resultado Alterado ou em Atenção registrado até o momento para ' + (filtroUnid ? 'a unidade ' + filtroUnid : 'o conjunto das unidades') + '.</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // Cards de KPI
+    document.getElementById('kpiVisaoGeral').innerHTML = [
+      kpiHtml('Poços em Operação', tot.pocos, filtroUnid ? 'Unidade ' + filtroUnid : '6 unidades educacionais (SR-P2 inativo)', '', null),
+      kpiHtml('Execução Semanal', fmtPct(pctSem), tot.semV + ' de ' + tot.semP + ' análises válidas', '', pctSem),
+      kpiHtml('Execução Mensal', fmtPct(pctMen), tot.menV + ' de ' + tot.menP + ' blocos (captação + saída)', '', pctMen),
+      kpiHtml('Execução Semestral', fmtPct(pctSemes), tot.semesL + ' de ' + tot.semesP + ' laudos lançados', 'ok', pctSemes),
+      kpiHtml('Resultados Alterados', tot.alt, 'Exigem comunicação à vigilância', tot.alt > 0 ? 'err' : 'ok', null),
+      kpiHtml('Resultados em Atenção', tot.ate, 'Acima da meta / triagem', tot.ate > 0 ? 'warn' : 'ok', null)
+    ].join('');
+
+    // Tabela Resumo por Unidade
+    let rowsHtml = linhas.map(function (x) {
+      return '<tr>' +
+        '<td><strong>' + esc(x.unidade.sigla) + '</strong> — ' + esc(x.unidade.nome) +
+          (x.unidade.sigla === 'SR' && !x.unidade.poco2Ativo ? ' <span class="pill pill-pend" style="margin-left:4px;">P2 inativo</span>' : '') +
+        '</td>' +
+        '<td class="center"><code>' + esc(x.unidade.sisagua) + '</code></td>' +
+        '<td class="center"><strong>' + x.pocosOperacao + '</strong></td>' +
+        '<td class="center">' + x.semValidas + ' / ' + x.semPrevistas + '</td>' +
+        '<td class="center">' + barraProgressoMini(x.semPct) + '</td>' +
+        '<td class="center">' + x.menValidas + ' / ' + x.menPrevistas + '</td>' +
+        '<td class="center">' + barraProgressoMini(x.menPct) + '</td>' +
+        '<td class="center">' + x.semesLaudos + ' / ' + x.semesPrevistos + '</td>' +
+        '<td class="center">' + barraProgressoMini(x.semesPct) + '</td>' +
+        '<td class="center">' + (x.alterados > 0 ? '<span class="pill pill-err">' + x.alterados + '</span>' : '<span class="pill pill-ok">0</span>') + '</td>' +
+        '<td class="center">' + (x.atencao > 0 ? '<span class="pill pill-warn">' + x.atencao + '</span>' : '<span class="pill pill-ok">0</span>') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    if (!filtroUnid) {
+      rowsHtml += '<tr class="row-total">' +
+        '<td>TOTAL DA REDE (6 Unidades)</td>' +
+        '<td class="center">—</td>' +
+        '<td class="center">' + tot.pocos + '</td>' +
+        '<td class="center">' + tot.semV + ' / ' + tot.semP + '</td>' +
+        '<td class="center">' + fmtPct(pctSem) + '</td>' +
+        '<td class="center">' + tot.menV + ' / ' + tot.menP + '</td>' +
+        '<td class="center">' + fmtPct(pctMen) + '</td>' +
+        '<td class="center">' + tot.semesL + ' / ' + tot.semesP + '</td>' +
+        '<td class="center">' + fmtPct(pctSemes) + '</td>' +
+        '<td class="center"><span class="pill ' + (tot.alt > 0 ? 'pill-err' : 'pill-ok') + '">' + tot.alt + '</span></td>' +
+        '<td class="center"><span class="pill ' + (tot.ate > 0 ? 'pill-warn' : 'pill-ok') + '">' + tot.ate + '</span></td>' +
+      '</tr>';
+    }
+    document.getElementById('tbResumoUnidades').innerHTML = rowsHtml;
+
+    // Tabela de Cobertura Mensal (Jan a Dez)
+    document.getElementById('tbCoberturaMensal').innerHTML = linhas.map(function (x) {
+      const cells = x.coberturaMes.map(function (qtd) {
+        const cls = qtd >= 4 ? 'cov-full' : (qtd > 0 ? 'cov-part' : 'cov-zero');
+        return '<td class="center"><span class="cov-badge ' + cls + '">' + qtd + '</span></td>';
+      }).join('');
+      return '<tr>' +
+        '<td><strong>' + esc(x.unidade.sigla) + '</strong> — ' + esc(x.unidade.nome) + '</td>' +
+        cells +
+        '<td class="center"><strong>' + x.coberturaTotal + ' / 48</strong></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ==========================================================================
+   * ABA 2 — ANÁLISES SEMANAIS
+   * ========================================================================== */
+  function aoMudarUnidadeSemanal() {
+    const unid = document.getElementById('fSemUnidade').value;
+    const selPoco = document.getElementById('fSemPoco');
+    const temP2 = !unid || unid === 'FB' || (unid === 'SR' && DADOS.unidades.some(function (u) { return u.sigla === 'SR' && u.poco2Ativo; }));
+    selPoco.disabled = !temP2;
+    if (!temP2) selPoco.value = '';
+    renderizarSemanal();
+  }
+
+  function filtrarSemanais() {
+    const unid = document.getElementById('fSemUnidade').value;
+    const poco = document.getElementById('fSemPoco').value;
+    const sit = document.getElementById('fSemSituacao').value;
+
+    return DADOS.semanal.filter(function (r) {
+      if (unid && r.unidade !== unid) return false;
+      if (poco && r.poco !== poco) return false;
+      if (sit === 'COLETADAS') {
+        return r.status !== 'PENDENTE';
+      }
+      if (sit && r.status !== sit) return false;
+      return true;
+    });
+  }
+
+  function renderizarSemanal() {
+    const rows = filtrarSemanais();
+    const coletadas = rows.filter(function (r) { return r.status !== 'PENDENTE'; });
+    const normais = rows.filter(function (r) { return r.status === 'NORMAL'; }).length;
+    const atencao = rows.filter(function (r) { return r.status === 'ATENCAO'; }).length;
+    const alterado = rows.filter(function (r) { return r.status === 'ALTERADO'; }).length;
+    const pendentes = rows.filter(function (r) { return r.status === 'PENDENTE'; }).length;
+
+    document.getElementById('kpiSemanal').innerHTML = [
+      kpiHtml('Semanas Filtradas', rows.length, coletadas.length + ' registradas • ' + pendentes + ' pendentes', '', null),
+      kpiHtml('Normais', normais, 'Dentro dos padrões e metas', 'ok', null),
+      kpiHtml('Em Atenção', atencao, 'Turbidez > 1 uT ou Cloro > 2 mg/L', atencao > 0 ? 'warn' : 'ok', null),
+      kpiHtml('Alteradas', alterado, 'Fora do VMP (Port. 888/2021)', alterado > 0 ? 'err' : 'ok', null)
+    ].join('');
+
+    renderizarGraficosSemanais(rows);
+
+    document.getElementById('lblContagemSemanal').textContent = rows.length + ' registro(s) listado(s) (' + coletadas.length + ' coletado(s), ' + pendentes + ' pendente(s))';
+
+    document.getElementById('tbSemanal').innerHTML = rows.length === 0
+      ? '<tr><td colspan="11" class="center" style="padding:24px; color:var(--muted);">Nenhum registro encontrado para os filtros selecionados.</td></tr>'
+      : rows.map(function (r) {
+          const pendente = (r.status === 'PENDENTE');
+          return '<tr>' +
+            '<td><strong>' + esc(r.pontoId) + '</strong><br><span style="color:var(--muted);font-size:11px;">' + esc(r.unidadeNome) + '</span></td>' +
+            '<td class="center"><strong>S' + pad2(r.semana) + '</strong></td>' +
+            '<td>' + esc(r.periodo) + '</td>' +
+            '<td class="center">' + (r.dataColeta ? esc(r.dataColeta) : '<span style="color:var(--muted)">Pendente / Não coletado</span>') + '</td>' +
+            '<td class="num">' + formatarMetrica(r.turbidez, 2, r.turbidez !== null && r.turbidez > DADOS.vmp.turbMax ? 'err' : (r.turbidez !== null && r.turbidez > DADOS.vmp.turbMeta ? 'warn' : '')) + '</td>' +
+            '<td class="num">' + formatarMetrica(r.cloroLivre, 2, r.cloroLivre !== null && (r.cloroLivre < DADOS.vmp.cloroMin || r.cloroLivre > DADOS.vmp.cloroMax) ? 'err' : (r.cloroLivre !== null && r.cloroLivre > DADOS.vmp.cloroRec ? 'warn' : '')) + '</td>' +
+            '<td class="num">' + formatarMetrica(r.ph, 2, r.ph !== null && (r.ph < DADOS.vmp.phMin || r.ph > DADOS.vmp.phMax) ? 'err' : '') + '</td>' +
+            '<td class="center">' + badgeStatus(r.status, r.statusLabel) + '</td>' +
+            '<td>' + (r.foraPadrao ? '<span style="color:var(--err-text);font-weight:600;">' + esc(r.foraPadrao) + '</span>' : (pendente ? '—' : '<span style="color:var(--muted)">—</span>')) + '</td>' +
+            '<td>' + esc(r.responsavel || '—') + '</td>' +
+            '<td>' + esc(r.observacoes || '—') + '</td>' +
+          '</tr>';
+        }).join('');
+  }
+
+  function renderizarGraficosSemanais(rowsFiltradas) {
+    const vmp = DADOS.vmp;
+    const semanasLabels = [];
+    for (let s = 1; s <= 52; s++) semanasLabels.push('S' + s);
+
+    // Agrupar séries por pontoId presente nos filtros
+    const pontosMap = {};
+    rowsFiltradas.forEach(function (r) {
+      if (!pontosMap[r.pontoId]) pontosMap[r.pontoId] = {};
+      pontosMap[r.pontoId][r.semana] = r;
+    });
+    const pontosKeys = Object.keys(pontosMap);
+
+    function criarDatasets(campo) {
+      return pontosKeys.map(function (pt) {
+        const cor = CORES_PONTO[pt] || '#0e6ba8';
+        const data = semanasLabels.map(function (_, idx) {
+          const reg = pontosMap[pt][idx + 1];
+          // Regra crítica: células vazias ou não coletadas são null (nunca 0!)
+          return (reg && typeof reg[campo] === 'number') ? reg[campo] : null;
+        });
+        return {
+          label: pt,
+          data: data,
+          borderColor: cor,
+          backgroundColor: cor,
+          borderWidth: 2,
+          pointRadius: 4.5,
+          pointHoverRadius: 7,
+          spanGaps: false,
+          tension: 0.2
+        };
+      });
+    }
+
+    desenharGraficoLinha('chartSemTurbidez', semanasLabels, criarDatasets('turbidez'), 'Turbidez (uT)', 6, [
+      { value: vmp.turbMax, color: '#dc2626', label: 'VMP ≤ ' + fmtNum(vmp.turbMax) + ' uT', dash: [6, 4] },
+      { value: vmp.turbMeta, color: '#d97706', label: 'Meta ≤ ' + fmtNum(vmp.turbMeta) + ' uT', dash: [4, 4] }
+    ]);
+
+    desenharGraficoLinha('chartSemCloro', semanasLabels, criarDatasets('cloroLivre'), 'Cloro Livre (mg/L)', 5.5, [
+      { value: vmp.cloroMax, color: '#dc2626', label: 'VMP Máx ' + fmtNum(vmp.cloroMax) + ' mg/L', dash: [6, 4] },
+      { value: vmp.cloroRec, color: '#d97706', label: 'Rec. ≤ ' + fmtNum(vmp.cloroRec) + ' mg/L', dash: [4, 4] },
+      { value: vmp.cloroMin, color: '#dc2626', label: 'Mín ' + fmtNum(vmp.cloroMin) + ' mg/L', dash: [6, 4] }
+    ]);
+
+    desenharGraficoLinha('chartSemPh', semanasLabels, criarDatasets('ph'), 'pH', 10.2, [
+      { value: vmp.phMax, color: '#dc2626', label: 'Máx ' + fmtNum(vmp.phMax), dash: [6, 4] },
+      { value: vmp.phMin, color: '#dc2626', label: 'Mín ' + fmtNum(vmp.phMin), dash: [6, 4] }
+    ], 5.0);
+
+    // Gráfico de Barras Empilhadas — Conformidade por Unidade Educacional
+    const unidSel = document.getElementById('fSemUnidade').value;
+    const unidadesLista = DADOS.unidades.filter(function (u) { return !unidSel || u.sigla === unidSel; });
+    const labelsUnid = unidadesLista.map(function (u) { return u.sigla; });
+
+    const cntNormal = [], cntAtencao = [], cntAlterado = [], cntIncomp = [];
+    unidadesLista.forEach(function (u) {
+      const sub = rowsFiltradas.filter(function (r) { return r.unidade === u.sigla && r.status !== 'PENDENTE'; });
+      cntNormal.push(sub.filter(function (r) { return r.status === 'NORMAL'; }).length);
+      cntAtencao.push(sub.filter(function (r) { return r.status === 'ATENCAO'; }).length);
+      cntAlterado.push(sub.filter(function (r) { return r.status === 'ALTERADO'; }).length);
+      cntIncomp.push(sub.filter(function (r) { return r.status === 'INCOMPLETO'; }).length);
+    });
+
+    destruirChart('chartSemStatus');
+    CHARTS['chartSemStatus'] = new Chart(document.getElementById('chartSemStatus'), {
+      type: 'bar',
+      data: {
+        labels: labelsUnid,
+        datasets: [
+          { label: 'Normal', data: cntNormal, backgroundColor: '#16a34a' },
+          { label: 'Atenção', data: cntAtencao, backgroundColor: '#f59e0b' },
+          { label: 'Alterado', data: cntAlterado, backgroundColor: '#dc2626' },
+          { label: 'Incompleto', data: cntIncomp, backgroundColor: '#94a3b8' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Nº de análises registradas' } }
+        }
+      }
+    });
+  }
+
+  /* ==========================================================================
+   * ABA 3 — ANÁLISES MENSAIS
+   * ========================================================================== */
+  function filtrarMensais() {
+    const unid = document.getElementById('fMenUnidade').value;
+    const mes = document.getElementById('fMenMes').value;
+    const ponto = document.getElementById('fMenPonto').value;
+    const sit = document.getElementById('fMenSituacao').value;
+
+    return DADOS.mensal.filter(function (r) {
+      if (unid && r.unidade !== unid) return false;
+      if (mes !== '' && String(r.mesIdx) !== mes) return false;
+
+      const stAlvo = ponto === 'CAPTACAO' ? r.statusCaptacao : (ponto === 'SAIDA' ? r.statusSaida : r.statusGeral);
+      if (sit === 'COLETADAS') return stAlvo !== 'PENDENTE';
+      if (sit && stAlvo !== sit) return false;
+      return true;
+    });
+  }
+
+  function renderizarMensal() {
+    const rows = filtrarMensais();
+    const ponto = document.getElementById('fMenPonto').value;
+
+    const getStatus = function (r) {
+      return ponto === 'CAPTACAO' ? r.statusCaptacao : (ponto === 'SAIDA' ? r.statusSaida : r.statusGeral);
+    };
+
+    const coletadas = rows.filter(function (r) { return getStatus(r) !== 'PENDENTE'; }).length;
+    const normais = rows.filter(function (r) { return getStatus(r) === 'NORMAL'; }).length;
+    const atencao = rows.filter(function (r) { return getStatus(r) === 'ATENCAO'; }).length;
+    const alterado = rows.filter(function (r) { return getStatus(r) === 'ALTERADO'; }).length;
+
+    document.getElementById('kpiMensal').innerHTML = [
+      kpiHtml('Meses/Pontos Filtrados', rows.length, coletadas + ' com registro', '', null),
+      kpiHtml('Normais', normais, 'Conformes no filtro selecionado', 'ok', null),
+      kpiHtml('Em Atenção', atencao, 'Inclui E. coli captação ou meta', atencao > 0 ? 'warn' : 'ok', null),
+      kpiHtml('Alterados', alterado, 'Fora do VMP / Microbiológico saída', alterado > 0 ? 'err' : 'ok', null)
+    ].join('');
+
+    renderizarGraficosMensais(rows);
+    renderizarHeatmapMicro();
+    renderizarTabelaMensal(rows, ponto);
+  }
+
+  function renderizarGraficosMensais(rows) {
+    const vmp = DADOS.vmp;
+    const mesesLabels = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+    // Para gráficos mensais da saída, garantimos todos os meses dos pontos filtrados
+    const unidSel = document.getElementById('fMenUnidade').value;
+    const fonteBase = DADOS.mensal.filter(function (r) { return !unidSel || r.unidade === unidSel; });
+
+    const pontosMap = {};
+    fonteBase.forEach(function (r) {
+      if (!pontosMap[r.pontoId]) pontosMap[r.pontoId] = {};
+      pontosMap[r.pontoId][r.mesIdx] = r;
+    });
+    const pontosKeys = Object.keys(pontosMap);
+
+    function datasetsMensais(campo) {
+      return pontosKeys.map(function (pt) {
+        const cor = CORES_PONTO[pt] || '#0e6ba8';
+        const data = mesesLabels.map(function (_, mIdx) {
+          const reg = pontosMap[pt][mIdx];
+          return (reg && typeof reg[campo] === 'number') ? reg[campo] : null;
+        });
+        return {
+          label: pt,
+          data: data,
+          borderColor: cor,
+          backgroundColor: cor,
+          borderWidth: 2.2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          spanGaps: false,
+          tension: 0.2
+        };
+      });
+    }
+
+    desenharGraficoLinha('chartMenCor', mesesLabels, datasetsMensais('corAparente'), 'Cor Aparente (uH)', 18, [
+      { value: vmp.corMax, color: '#dc2626', label: 'VMP ≤ ' + fmtNum(vmp.corMax) + ' uH', dash: [6, 4] }
+    ]);
+
+    desenharGraficoLinha('chartMenTurb', mesesLabels, datasetsMensais('turbidez'), 'Turbidez (uT)', 6, [
+      { value: vmp.turbMax, color: '#dc2626', label: 'VMP ≤ ' + fmtNum(vmp.turbMax) + ' uT', dash: [6, 4] },
+      { value: vmp.turbMeta, color: '#d97706', label: 'Meta ≤ ' + fmtNum(vmp.turbMeta) + ' uT', dash: [4, 4] }
+    ]);
+
+    desenharGraficoLinha('chartMenCloro', mesesLabels, datasetsMensais('cloroLivre'), 'Cloro Livre (mg/L)', 5.5, [
+      { value: vmp.cloroMax, color: '#dc2626', label: 'VMP Máx ' + fmtNum(vmp.cloroMax) + ' mg/L', dash: [6, 4] },
+      { value: vmp.cloroRec, color: '#d97706', label: 'Rec. ≤ ' + fmtNum(vmp.cloroRec) + ' mg/L', dash: [4, 4] },
+      { value: vmp.cloroMin, color: '#dc2626', label: 'Mín ' + fmtNum(vmp.cloroMin) + ' mg/L', dash: [6, 4] }
+    ]);
+
+    desenharGraficoLinha('chartMenPh', mesesLabels, datasetsMensais('ph'), 'pH', 10.2, [
+      { value: vmp.phMax, color: '#dc2626', label: 'Máx ' + fmtNum(vmp.phMax), dash: [6, 4] },
+      { value: vmp.phMin, color: '#dc2626', label: 'Mín ' + fmtNum(vmp.phMin), dash: [6, 4] }
+    ], 5.0);
+  }
+
+  function renderizarHeatmapMicro() {
+    const unidSel = document.getElementById('fMenUnidade').value;
+    const ind = document.getElementById('fMenMicroIndicador').value;
+    const base = DADOS.mensal.filter(function (r) { return !unidSel || r.unidade === unidSel; });
+
+    const pontosMap = {};
+    base.forEach(function (r) {
+      if (!pontosMap[r.pontoId]) pontosMap[r.pontoId] = {};
+      pontosMap[r.pontoId][r.mesIdx] = r;
+    });
+
+    const cnt = {
+      capAus: 0, capPres: 0,
+      colAus: 0, colPres: 0,
+      saiAus: 0, saiPres: 0
+    };
+
+    const tbodyHtml = Object.keys(pontosMap).map(function (pt) {
+      const cells = [];
+      for (let m = 0; m < 12; m++) {
+        const r = pontosMap[pt][m];
+        if (!r) {
+          cells.push('<td><div class="heat-cell heat-pend">—</div></td>');
+          continue;
+        }
+
+        if (r.capEcoli === 'Ausente') cnt.capAus++;
+        else if (r.capEcoli === 'Presente') cnt.capPres++;
+        if (r.coliformesTotais === 'Ausente') cnt.colAus++;
+        else if (r.coliformesTotais === 'Presente') cnt.colPres++;
+        if (r.saiEcoli === 'Ausente') cnt.saiAus++;
+        else if (r.saiEcoli === 'Presente') cnt.saiPres++;
+
+        let cls = 'heat-pend';
+        let txt = 'Pend.';
+        let tip = 'Pendente / Não coletado';
+
+        if (ind === 'CAP_ECOLI') {
+          if (r.capEcoli === 'Ausente') { cls = 'heat-aus'; txt = 'Aus.'; tip = 'Captação E. coli: Ausente'; }
+          else if (r.capEcoli === 'Presente') { cls = 'heat-pres-warn'; txt = 'Pres.'; tip = 'Captação E. coli: Presente (Atenção)'; }
+        } else if (ind === 'SAI_COLI') {
+          if (r.coliformesTotais === 'Ausente') { cls = 'heat-aus'; txt = 'Aus.'; tip = 'Saída Coliformes Totais: Ausente'; }
+          else if (r.coliformesTotais === 'Presente') { cls = 'heat-pres-err'; txt = 'Pres.'; tip = 'Saída Coliformes Totais: Presente (Alterado)'; }
+        } else if (ind === 'SAI_ECOLI') {
+          if (r.saiEcoli === 'Ausente') { cls = 'heat-aus'; txt = 'Aus.'; tip = 'Saída E. coli: Ausente'; }
+          else if (r.saiEcoli === 'Presente') { cls = 'heat-pres-err'; txt = 'Pres.'; tip = 'Saída E. coli: Presente (Alterado)'; }
+        } else {
+          // TODOS os 3 indicadores combinados
+          const temAlgo = Boolean(r.capEcoli || r.coliformesTotais || r.saiEcoli);
+          if (temAlgo) {
+            if (r.saiEcoli === 'Presente' || r.coliformesTotais === 'Presente') {
+              cls = 'heat-pres-err';
+              txt = r.saiEcoli === 'Presente' ? 'E.coli S.' : 'Colif.';
+            } else if (r.capEcoli === 'Presente') {
+              cls = 'heat-pres-warn';
+              txt = 'Cap. E+';
+            } else if (r.capEcoli === 'Ausente' && r.coliformesTotais === 'Ausente' && r.saiEcoli === 'Ausente') {
+              cls = 'heat-aus';
+              txt = 'Ausente';
+            } else {
+              cls = 'heat-pend';
+              txt = 'Parcial';
+            }
+            tip = 'Cap. E. coli: ' + (r.capEcoli || 'Pend.') + ' | Saída Colif. Totais: ' + (r.coliformesTotais || 'Pend.') + ' | Saída E. coli: ' + (r.saiEcoli || 'Pend.');
+          }
+        }
+        cells.push('<td title="' + esc(tip) + '"><div class="heat-cell ' + cls + '">' + esc(txt) + '</div></td>');
+      }
+      return '<tr><td><strong>' + esc(pt) + '</strong></td>' + cells.join('') + '</tr>';
+    }).join('');
+
+    document.getElementById('tbHeatmapMicro').innerHTML = tbodyHtml;
+
+    destruirChart('chartMenMicroBar');
+    CHARTS['chartMenMicroBar'] = new Chart(document.getElementById('chartMenMicroBar'), {
+      type: 'bar',
+      data: {
+        labels: ['Captação\nE. coli', 'Saída\nColif. Totais', 'Saída\nE. coli'],
+        datasets: [
+          { label: 'Ausente (Conforme)', data: [cnt.capAus, cnt.colAus, cnt.saiAus], backgroundColor: '#16a34a' },
+          { label: 'Presente (Alerta/Alterado)', data: [cnt.capPres, cnt.colPres, cnt.saiPres], backgroundColor: '#dc2626' }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Amostras' } }
+        }
+      }
+    });
+  }
+
+  function renderizarTabelaMensal(rows, ponto) {
+    const mostraCap = (ponto === 'TODOS' || ponto === 'CAPTACAO');
+    const mostraSai = (ponto === 'TODOS' || ponto === 'SAIDA');
+
+    let headHtml = '<tr>' +
+      '<th>Unidade / Poço</th><th>Mês</th><th class="center">Data Coleta</th>';
+    if (mostraCap) {
+      headHtml += '<th class="center">Captação E. coli</th><th class="center">Sit. Captação</th>';
+    }
+    if (mostraSai) {
+      headHtml += '<th class="num">Cor (uH)</th><th class="num">pH</th><th class="num">Turbidez (uT)</th>' +
+        '<th class="num">Cloro (mg/L)</th><th class="center">Colif. Totais</th><th class="center">Saída E. coli</th><th class="center">Sit. Saída</th>';
+    }
+    headHtml += '<th class="center">Sit. Geral</th><th>Fora do padrão</th><th>Laudo / Lab.</th><th>Responsável</th><th>Observações / Ação corretiva</th></tr>';
+    document.getElementById('thMensal').innerHTML = headHtml;
+
+    const colCount = 8 + (mostraCap ? 2 : 0) + (mostraSai ? 7 : 0);
+    document.getElementById('lblContagemMensal').textContent = rows.length + ' registro(s) exibido(s)';
+
+    document.getElementById('tbMensal').innerHTML = rows.length === 0
+      ? '<tr><td colspan="' + colCount + '" class="center" style="padding:24px; color:var(--muted);">Nenhum registro mensal encontrado.</td></tr>'
+      : rows.map(function (r) {
+          let html = '<tr>' +
+            '<td><strong>' + esc(r.pontoId) + '</strong><br><span style="color:var(--muted);font-size:11px;">' + esc(r.unidadeNome) + '</span></td>' +
+            '<td><strong>' + esc(r.mesNome) + '</strong></td>' +
+            '<td class="center">' + (r.dataColeta ? esc(r.dataColeta) : '<span style="color:var(--muted)">Pendente / Não coletado</span>') + '</td>';
+
+          if (mostraCap) {
+            html += '<td class="center">' + badgeMicro(r.capEcoli, 'CAPTACAO') + '</td>' +
+                    '<td class="center">' + badgeStatus(r.statusCaptacao, r.statusCaptacaoLabel) + '</td>';
+          }
+          if (mostraSai) {
+            html += '<td class="num">' + formatarMetrica(r.corAparente, 1, r.corAparente !== null && r.corAparente > DADOS.vmp.corMax ? 'err' : '') + '</td>' +
+                    '<td class="num">' + formatarMetrica(r.ph, 2, r.ph !== null && (r.ph < DADOS.vmp.phMin || r.ph > DADOS.vmp.phMax) ? 'err' : '') + '</td>' +
+                    '<td class="num">' + formatarMetrica(r.turbidez, 2, r.turbidez !== null && r.turbidez > DADOS.vmp.turbMax ? 'err' : (r.turbidez !== null && r.turbidez > DADOS.vmp.turbMeta ? 'warn' : '')) + '</td>' +
+                    '<td class="num">' + formatarMetrica(r.cloroLivre, 2, r.cloroLivre !== null && (r.cloroLivre < DADOS.vmp.cloroMin || r.cloroLivre > DADOS.vmp.cloroMax) ? 'err' : (r.cloroLivre !== null && r.cloroLivre > DADOS.vmp.cloroRec ? 'warn' : '')) + '</td>' +
+                    '<td class="center">' + badgeMicro(r.coliformesTotais, 'SAIDA') + '</td>' +
+                    '<td class="center">' + badgeMicro(r.saiEcoli, 'SAIDA') + '</td>' +
+                    '<td class="center">' + badgeStatus(r.statusSaida, r.statusSaidaLabel) + '</td>';
+          }
+
+          html += '<td class="center">' + badgeStatus(r.statusGeral, r.statusGeralLabel) + '</td>' +
+                  '<td>' + (r.foraPadrao ? '<span style="color:var(--err-text);font-weight:600;">' + esc(r.foraPadrao) + '</span>' : '—') + '</td>' +
+                  '<td>' + esc(r.laudo || '—') + '</td>' +
+                  '<td>' + esc(r.responsavel || '—') + '</td>' +
+                  '<td>' + esc(r.observacoes || '—') + '</td>' +
+                '</tr>';
+          return html;
+        }).join('');
+  }
+
+  /* ==========================================================================
+   * ABA 4 — ANÁLISES SEMESTRAIS
+   * ========================================================================== */
+  function renderizarSemestral() {
+    if (!DADOS.semestral) return;
+    const sem = parseInt(document.getElementById('fSemesSemestre').value, 10) || 1;
+    const pontoFiltro = document.getElementById('fSemesPonto').value;
+    const grupoFiltro = document.getElementById('fSemesGrupo').value;
+    const sitFiltro = document.getElementById('fSemesSituacao').value;
+
+    const resumoSem = DADOS.semestral.resumoPorSemestre[sem] || { pontos: {} };
+    const todosPontos = DADOS.semestral.pontos || [];
+    const pontosVisiveis = pontoFiltro ? [pontoFiltro] : todosPontos;
+
+    // Recalcular KPIs de acordo com o ponto selecionado
+    let laudosLanc = 0, laudosPrev = 0, acimaVmp = 0, acimaTriagem = 0;
+    pontosVisiveis.forEach(function (pt) {
+      const pInfo = resumoSem.pontos[pt];
+      if (pInfo && pInfo.ativo) {
+        laudosPrev++;
+        if (pInfo.lancado) laudosLanc++;
+        acimaVmp += pInfo.acimaVmp || 0;
+        acimaTriagem += pInfo.acimaTriagem || 0;
+      }
+    });
+    const taxaPct = laudosPrev > 0 ? (laudosLanc / laudosPrev) * 100 : 0;
+
+    document.getElementById('kpiSemestral').innerHTML = [
+      kpiHtml('Laudos Lançados (' + sem + 'º Sem.)', laudosLanc + ' / ' + laudosPrev, fmtPct(taxaPct) + ' dos pontos em operação', laudosLanc === laudosPrev && laudosPrev > 0 ? 'ok' : '', taxaPct),
+      kpiHtml('Parâmetros > VMP', acimaVmp, 'Exigem medida corretiva / vigilância', acimaVmp > 0 ? 'err' : 'ok', null),
+      kpiHtml('Acima Triagem Radioat.', acimaTriagem, 'Alfa > 0,5 ou Beta > 1,0 Bq/L', acimaTriagem > 0 ? 'warn' : 'ok', null),
+      kpiHtml('Parâmetros Monitorados', (DADOS.semestral.parametros || []).length, 'Anexo 9, Art. 37 e Anexo 11', '', null)
+    ].join('');
+
+    // Tabela de Laudos por Ponto
+    document.getElementById('tbSemestralLaudos').innerHTML = pontosVisiveis.map(function (pt) {
+      const pInfo = resumoSem.pontos[pt] || {};
+      const unidObj = DADOS.unidades.find(function (u) { return u.sigla === pt.split('-')[0]; });
+      const pct = pInfo.pctObrigatorios;
+      return '<tr>' +
+        '<td><strong>' + esc(pt) + '</strong></td>' +
+        '<td>' + esc(unidObj ? unidObj.nome : pt) + '</td>' +
+        '<td class="center">' + (pInfo.ativo ? '<span class="pill pill-ok">Sim</span>' : '<span class="pill pill-pend">Não (Inativo)</span>') + '</td>' +
+        '<td class="center">' + (pInfo.ativo ? (pInfo.dataColeta || '<span style="color:var(--muted)">Pendente</span>') : '—') + '</td>' +
+        '<td class="center">' + (pInfo.ativo ? (pInfo.laudo || '—') : '—') + '</td>' +
+        '<td class="center">' + (pInfo.ativo && pct !== null ? barraProgressoMini(pct) : '—') + '</td>' +
+        '<td class="center">' + (pInfo.acimaVmp > 0 ? '<span class="pill pill-err">' + pInfo.acimaVmp + '</span>' : '<span class="pill pill-ok">0</span>') + '</td>' +
+        '<td class="center">' + (pInfo.acimaTriagem > 0 ? '<span class="pill pill-warn">' + pInfo.acimaTriagem + '</span>' : '<span class="pill pill-ok">0</span>') + '</td>' +
+      '</tr>';
+    }).join('');
+
+    // Matriz Comparativa
+    const paramsFiltrados = (DADOS.semestral.parametros || []).filter(function (p) {
+      if (grupoFiltro && p.grupoId !== grupoFiltro) return false;
+      const valsMap = sem === 1 ? p.sem1 : p.sem2;
+
+      if (sitFiltro === 'NAO_CONFORMES') {
+        return pontosVisiveis.some(function (pt) {
+          const c = valsMap[pt];
+          return c && (c.status === 'ACIMA_VMP' || c.status === 'ACIMA_TRIAGEM');
+        });
+      }
+      if (sitFiltro === 'NORMAIS') {
+        return pontosVisiveis.some(function (pt) {
+          const c = valsMap[pt];
+          return c && c.status === 'NORMAL';
+        });
+      }
+      if (sitFiltro === 'PENDENTES') {
+        return pontosVisiveis.some(function (pt) {
+          const c = valsMap[pt];
+          return c && c.status === 'PENDENTE';
+        });
+      }
+      return true;
+    });
+
+    document.getElementById('thSemestral').innerHTML =
+      '<tr>' +
+        '<th>Grupo</th>' +
+        '<th>Parâmetro</th>' +
+        '<th>Ponto de Coleta</th>' +
+        '<th class="center">Unidade</th>' +
+        '<th class="center">VMP / Triagem</th>' +
+        pontosVisiveis.map(function (pt) {
+          const pInfo = resumoSem.pontos[pt] || {};
+          return '<th class="center">' + esc(pt) + (!pInfo.ativo ? '<br><span style="font-weight:400;font-size:9px;">(Inativo)</span>' : '') + '</th>';
+        }).join('') +
+        '<th class="center">Situação (' + sem + 'º Sem.)</th>' +
+        '<th>Observações / Aplicabilidade</th>' +
+      '</tr>';
+
+    document.getElementById('lblContagemSemestral').textContent =
+      paramsFiltrados.length + ' parâmetro(s) exibido(s) no ' + sem + 'º Semestre • Vermelho = > VMP; Amarelo = acima do nível de triagem.';
+
+    document.getElementById('tbSemestral').innerHTML = paramsFiltrados.length === 0
+      ? '<tr><td colspan="' + (7 + pontosVisiveis.length) + '" class="center" style="padding:24px;color:var(--muted);">Nenhum parâmetro encontrado para os filtros aplicados.</td></tr>'
+      : paramsFiltrados.map(function (p) {
+          const valsMap = sem === 1 ? p.sem1 : p.sem2;
+          const sitTexto = sem === 1 ? p.situacaoSem1 : p.situacaoSem2;
+          const sitCode = normalizarStatusClient(sitTexto);
+
+          const celsHtml = pontosVisiveis.map(function (pt) {
+            const c = valsMap[pt] || { display: 'Pendente', status: 'PENDENTE' };
+            let cls = 'cell-pend';
+            if (c.status === 'NORMAL') cls = 'cell-ok';
+            else if (c.status === 'ACIMA_VMP') cls = 'cell-err';
+            else if (c.status === 'ACIMA_TRIAGEM') cls = 'cell-warn';
+            else if (c.status === 'INATIVO') cls = 'cell-inativo';
+            else if (c.status === 'INFORMATIVO') cls = 'cell-info';
+
+            const txtCurto = c.status === 'PENDENTE' ? 'Pendente' : c.display;
+            return '<td class="center"><span class="cell-val ' + cls + '" title="' + esc(c.display) + '">' + esc(txtCurto) + '</span></td>';
+          }).join('');
+
+          return '<tr>' +
+            '<td><span class="pill pill-info">' + esc(p.grupoNome) + '</span></td>' +
+            '<td><strong>' + esc(p.parametro) + '</strong></td>' +
+            '<td>' + esc(p.pontoColeta) + '</td>' +
+            '<td class="center">' + esc(p.unidadeMedida) + '</td>' +
+            '<td class="center"><strong>' + esc(p.vmpTexto) + '</strong></td>' +
+            celsHtml +
+            '<td class="center">' + (sitTexto ? badgeStatus(sitCode, sitTexto) : '<span class="pill pill-pend">Pendente</span>') + '</td>' +
+            '<td style="max-width:260px; color:var(--muted);">' + esc(p.observacoes || '—') + '</td>' +
+          '</tr>';
+        }).join('');
+  }
+
+  /* ==========================================================================
+   * HELPERS DE GRÁFICOS, FORMATAÇÃO E EXPORTAÇÃO CSV
+   * ========================================================================== */
+  function desenharGraficoLinha(canvasId, labels, datasets, yTitle, suggestedMax, refLines, suggestedMin) {
+    destruirChart(canvasId);
+    CHARTS[canvasId] = new Chart(document.getElementById(canvasId), {
+      type: 'line',
+      data: { labels: labels, datasets: datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        plugins: {
+          legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                if (ctx.parsed.y === null || ctx.parsed.y === undefined) return null;
+                return ctx.dataset.label + ': ' + String(ctx.parsed.y).replace('.', ',');
+              }
+            }
+          },
+          referenceLines: refLines || []
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, font: { size: 10 } } },
+          y: {
+            beginAtZero: suggestedMin === undefined,
+            suggestedMin: suggestedMin !== undefined ? suggestedMin : 0,
+            suggestedMax: suggestedMax,
+            title: { display: true, text: yTitle, font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  function destruirChart(id) {
+    if (CHARTS[id]) {
+      CHARTS[id].destroy();
+      CHARTS[id] = null;
+    }
+  }
+
+  function kpiHtml(label, value, sub, variant, pct) {
+    const cls = variant ? ' ' + variant : '';
+    const bar = (typeof pct === 'number')
+      ? '<div class="progress-track"><div class="progress-fill' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)).toFixed(1) + '%"></div></div>'
+      : '';
+    return '<div class="kpi-card' + cls + '">' +
+      '<div class="kpi-label">' + esc(label) + '</div>' +
+      '<div class="kpi-value">' + esc(String(value)) + '</div>' +
+      '<div class="kpi-sub">' + esc(sub) + '</div>' +
+      bar +
+    '</div>';
+  }
+
+  function barraProgressoMini(pct) {
+    const p = Math.min(100, Math.max(0, pct || 0));
+    const cls = p >= 80 ? 'ok' : (p > 0 ? '' : 'warn');
+    return '<div style="display:flex;align-items:center;gap:6px;justify-content:center;">' +
+      '<div class="progress-track" style="width:64px;margin-top:0;"><div class="progress-fill ' + cls + '" style="width:' + p.toFixed(0) + '%"></div></div>' +
+      '<span style="font-weight:700;min-width:38px;text-align:right;">' + fmtPct(p) + '</span>' +
+    '</div>';
+  }
+
+  function badgeStatus(code, texto) {
+    let cls = 'pill-pend';
+    if (code === 'NORMAL') cls = 'pill-ok';
+    else if (code === 'ATENCAO') cls = 'pill-warn';
+    else if (code === 'ALTERADO') cls = 'pill-err';
+    else if (code === 'INCOMPLETO') cls = 'pill-info';
+    return '<span class="pill ' + cls + '">' + esc(texto || code) + '</span>';
+  }
+
+  function badgeMicro(val, tipo) {
+    if (!val) return '<span style="color:var(--muted)">Pendente</span>';
+    if (val === 'Ausente') return '<span class="pill pill-ok">Ausente</span>';
+    if (val === 'Presente') {
+      return '<span class="pill ' + (tipo === 'CAPTACAO' ? 'pill-warn' : 'pill-err') + '">Presente</span>';
+    }
+    return '<span class="pill pill-info">' + esc(val) + '</span>';
+  }
+
+  function formatarMetrica(val, casas, alerta) {
+    if (val === null || val === undefined) return '<span style="color:var(--muted)">—</span>';
+    const txt = Number(val).toFixed(casas).replace('.', ',');
+    if (alerta === 'err') return '<span class="pill pill-err">' + txt + '</span>';
+    if (alerta === 'warn') return '<span class="pill pill-warn">' + txt + '</span>';
+    return txt;
+  }
+
+  function normalizarStatusClient(txt) {
+    const t = String(txt || '').toLowerCase();
+    if (t.indexOf('alterad') >= 0 || t.indexOf('❌') >= 0) return 'ALTERADO';
+    if (t.indexOf('atenç') >= 0 || t.indexOf('atenc') >= 0 || t.indexOf('triagem') >= 0 || t.indexOf('⚠') >= 0) return 'ATENCAO';
+    if (t.indexOf('parcial') >= 0 || t.indexOf('verificar') >= 0 || t.indexOf('incomplet') >= 0 || t.indexOf('⏳') >= 0) return 'INCOMPLETO';
+    if (t.indexOf('normal') >= 0 || t.indexOf('✅') >= 0) return 'NORMAL';
+    if (t.indexOf('informat') >= 0 || t.indexOf('ℹ') >= 0) return 'INFORMATIVO';
+    return 'PENDENTE';
+  }
+
+  function exportarCsvAbaAtual() {
+    if (!DADOS) return;
+    let headers = [];
+    let rows = [];
+    let nomeArq = 'SAC_Palmas_' + ABA_ATUAL + '.csv';
+
+    if (ABA_ATUAL === 'visaoGeral') {
+      headers = ['Sigla', 'Unidade', 'SISAGUA', 'Pocos_Operacao', 'Semanal_Validas', 'Semanal_Previstas', 'Mensal_Validas', 'Mensal_Previstas', 'Semestral_Laudos', 'Semestral_Previstos', 'Alterados', 'Atencao'];
+      rows = calcularResumoPorUnidade().map(function (x) {
+        return [x.unidade.sigla, x.unidade.nome, x.unidade.sisagua, x.pocosOperacao, x.semValidas, x.semPrevistas, x.menValidas, x.menPrevistas, x.semesLaudos, x.semesPrevistos, x.alterados, x.atencao];
+      });
+    } else if (ABA_ATUAL === 'semanal') {
+      headers = ['Unidade', 'Ponto', 'Semana', 'Periodo', 'Data_Coleta', 'Turbidez_uT', 'Cloro_Livre_mgL', 'pH', 'Situacao', 'Fora_Padrao', 'Responsavel', 'Observacoes'];
+      rows = filtrarSemanais().map(function (r) {
+        return [r.unidade, r.pontoId, r.semana, r.periodo, r.dataColeta || 'Pendente', r.turbidez ?? '', r.cloroLivre ?? '', r.ph ?? '', r.statusLabel, r.foraPadrao, r.responsavel, r.observacoes];
+      });
+    } else if (ABA_ATUAL === 'mensal') {
+      headers = ['Unidade', 'Ponto', 'Mes', 'Data_Coleta', 'Captacao_Ecoli', 'Sit_Captacao', 'Cor_uH', 'pH', 'Turbidez_uT', 'Cloro_mgL', 'Coliformes_Totais', 'Saida_Ecoli', 'Sit_Saida', 'Sit_Geral', 'Fora_Padrao', 'Laudo', 'Responsavel', 'Observacoes'];
+      rows = filtrarMensais().map(function (r) {
+        return [r.unidade, r.pontoId, r.mesNome, r.dataColeta || 'Pendente', r.capEcoli || 'Pendente', r.statusCaptacaoLabel, r.corAparente ?? '', r.ph ?? '', r.turbidez ?? '', r.cloroLivre ?? '', r.coliformesTotais || 'Pendente', r.saiEcoli || 'Pendente', r.statusSaidaLabel, r.statusGeralLabel, r.foraPadrao, r.laudo, r.responsavel, r.observacoes];
+      });
+    } else {
+      const sem = parseInt(document.getElementById('fSemesSemestre').value, 10) || 1;
+      const pts = DADOS.semestral.pontos || [];
+      headers = ['Grupo', 'Parametro', 'Ponto_Coleta', 'Unidade', 'VMP_Triagem'].concat(pts).concat(['Observacoes']);
+      rows = (DADOS.semestral.parametros || []).map(function (p) {
+        const m = sem === 1 ? p.sem1 : p.sem2;
+        return [p.grupoNome, p.parametro, p.pontoColeta, p.unidadeMedida, p.vmpTexto]
+          .concat(pts.map(function (pt) { return m[pt] ? m[pt].display : ''; }))
+          .concat([p.observacoes]);
+      });
+    }
+
+    const csv = [headers].concat(rows).map(function (linha) {
+      return linha.map(function (v) { return '"' + String(v ?? '').replace(/"/g, '""') + '"'; }).join(';');
+    }).join('\r\n');
+
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nomeArq;
+    a.click();
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function fmtNum(n) { return n === null || n === undefined ? '' : String(n).replace('.', ','); }
+  function fmtPct(p) { return (p || 0).toFixed(1).replace('.', ',') + '%'; }
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
