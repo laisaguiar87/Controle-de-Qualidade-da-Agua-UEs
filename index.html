@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard – Piscinas</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f3f6f9; --card:#fff; --ink:#1c2b36; --muted:#6b7c89; --line:#dde5ec; --brand:#0b6fa4;
+          --ok:#1a8f4c; --okbg:#e3f5ea; --bad:#c62828; --badbg:#fde8e8; --warn:#a96300; --warnbg:#fff1d6; --mutedbg:#eceff2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Roboto,Arial,sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { background:var(--brand); color:#fff; padding:14px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  header h1 { font-size:18px; margin:0; font-weight:600; }
+  header small { opacity:.85; display:block; font-weight:400; margin-top:2px; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button { background:rgba(255,255,255,.15); color:#fff; border:0; padding:8px 14px; border-radius:6px; cursor:pointer; font-size:14px; }
+  .tabs button.on { background:#fff; color:var(--brand); font-weight:600; }
+  .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  .bar label { color:var(--muted); font-size:12px; display:flex; flex-direction:column; gap:3px; }
+  select, .btn { padding:7px 10px; border:1px solid var(--line); border-radius:6px; font-size:14px; background:#fff; color:var(--ink); }
+  .btn { cursor:pointer; margin-left:auto; }
+  main { padding:18px 20px 40px; max-width:1280px; margin:0 auto; }
+  h2 { font-size:16px; margin:22px 0 10px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .l { color:var(--muted); font-size:12px; }
+  .kpi .v { font-size:26px; font-weight:600; margin-top:4px; }
+  .kpi .s { color:var(--muted); font-size:12px; margin-top:2px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .badge { display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .badge.ok { background:var(--okbg); } .badge.bad { background:var(--badbg); } .badge.warn { background:var(--warnbg); } .badge.muted { background:var(--mutedbg); color:var(--muted); }
+  .unit h3 { margin:0 0 4px; font-size:15px; }
+  .unit .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:5px 0; border-top:1px solid var(--line); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:7px 8px; text-align:left; border-bottom:1px solid var(--line); }
+  th { background:#f7f9fb; color:var(--muted); font-weight:600; position:sticky; top:0; }
+  td.bad { background:var(--badbg); font-weight:600; }
+  .scroll { overflow:auto; max-height:460px; }
+  .chart { position:relative; height:260px; }
+  .empty, .loading { text-align:center; color:var(--muted); padding:60px 10px; }
+  .note { color:var(--muted); font-size:12px; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Qualidade da Água das Piscinas<small>Decreto Municipal nº 292/2012 – Palmas-TO</small></h1>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-t="geral" class="on">Visão geral</button>
+    <button data-t="mensal">Controle mensal</button>
+    <button data-t="semestral">Controle semestral</button>
+  </div>
+</header>
+<div class="bar" id="bar"></div>
+<main id="content"><div class="loading">Carregando dados da planilha…</div></main>
+
+<script>
+var D = null, S = { tab: 'geral', unit: 'all', month: null }, charts = {}, queue = [];
+var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+function fmt(n, d) { return n == null ? '—' : Number(n).toFixed(d == null ? 1 : d).replace('.', ','); }
+function pct(n) { return n == null ? '—' : Math.round(n * 100) + '%'; }
+function pctCls(n) { return n == null ? '' : (n >= 1 ? 'ok' : (n >= 0.8 ? 'warn' : 'bad')); }
+function statusCls(s) { return s === 'Conforme' ? 'ok' : s === 'Não conforme' ? 'bad' : s === 'Incompleto' ? 'warn' : 'muted'; }
+function badge(s) { return '<span class="badge ' + statusCls(s) + '">' + esc(s) + '</span>'; }
+function mKey(m) { return m.year * 100 + m.month; }
+function mLabel(m) { return MESES[m.month - 1] + '/' + m.year; }
+function getUnit(k) { return D.units.filter(function (u) { return u.key === k; })[0]; }
+function latestMonth(u) {
+  var withData = u.months.filter(function (m) { return m.summary.measured > 0; });
+  var l = withData.length ? withData : u.months;
+  return l.length ? l[l.length - 1] : null;
+}
+
+/* ---------- carga ---------- */
+const API_URL = 'COLE_AQUI_A_URL_DO_SEU_APP_DA_WEB';
+
+function load() {
+  $('content').innerHTML = '<div class="loading">Carregando dados da planilha…</div>';
+  fetch(API_URL)
+    .then(function (r) {
+      if (!r.ok) throw new Error('Erro HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (d) { D = d; render(); })
+    .catch(function (e) {
+      $('content').innerHTML = '<div class="empty">Erro ao ler a planilha:<br><b>' + esc(e.message || e) + '</b></div>';
+    });
+}
+
+/* ---------- navegação ---------- */
+document.getElementById('tabs').addEventListener('click', function (e) {
+  var t = e.target.getAttribute('data-t'); if (!t) return;
+  S.tab = t;
+  if (t !== 'geral' && S.unit === 'all' && t === 'mensal' && D && D.units.length) S.unit = D.units[0].key;
+  render();
+});
+function setUnit(v) { S.unit = v; S.month = null; render(); }
+function setMonth(v) { S.month = +v; render(); }
+
+function buildBar() {
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.className = b.getAttribute('data-t') === S.tab ? 'on' : ''; });
+  if (!D) { $('bar').innerHTML = ''; return; }
+  var allowAll = S.tab !== 'mensal';
+  var h = '<label>Unidade Educacional<select onchange="setUnit(this.value)">';
+  if (allowAll) h += '<option value="all"' + (S.unit === 'all' ? ' selected' : '') + '>Todas as unidades</option>';
+  D.units.forEach(function (u) { h += '<option value="' + esc(u.key) + '"' + (S.unit === u.key ? ' selected' : '') + '>' + esc(u.name) + '</option>'; });
+  h += '</select></label>';
+  if (S.tab === 'mensal') {
+    var u = getUnit(S.unit);
+    if (u && u.months.length) {
+      if (S.month == null) { var lm = latestMonth(u); S.month = lm ? mKey(lm) : null; }
+      h += '<label>Mês de referência<select onchange="setMonth(this.value)">';
+      u.months.forEach(function (m) { h += '<option value="' + mKey(m) + '"' + (S.month === mKey(m) ? ' selected' : '') + '>' + mLabel(m) + '</option>'; });
+      h += '</select></label>';
+    }
+  }
+  h += '<button class="btn" onclick="load()">↻ Atualizar dados</button>';
+  h += '<span class="note" style="margin:0">Planilha lida em ' + esc(D.generatedAt) + '</span>';
+  $('bar').innerHTML = h;
+}
+
+/* ---------- render ---------- */
+function render() {
+  Object.keys(charts).forEach(function (k) { charts[k].destroy(); }); charts = {}; queue = [];
+  if (S.tab === 'mensal' && S.unit === 'all' && D && D.units.length) S.unit = D.units[0].key;
+  buildBar();
+  if (!D || !D.units.length) { $('content').innerHTML = '<div class="empty">Nenhuma aba reconhecida. As abas mensais devem começar com <b>M. </b> (ex.: M. Tamandaré) e as semestrais com <b>S. </b> (ex.: S. Tamandaré).</div>'; return; }
+  var html = S.tab === 'geral' ? viewGeral() : S.tab === 'mensal' ? viewMensal() : viewSemestral();
+  $('content').innerHTML = html;
+  queue.forEach(function (f) { f(); });
+}
+
+function mkChart(id, cfg) { charts[id] = new Chart($(id), cfg); }
+function selUnits() { return S.unit === 'all' ? D.units : D.units.filter(function (u) { return u.key === S.unit; }); }
+
+/* ---------- Visão geral ---------- */
+function viewGeral() {
+  var units = selUnits(), h = '<h2>Situação atual por unidade</h2><div class="grid2">';
+  var labels = [], dPh = [], dCl = [];
+  units.forEach(function (u) {
+    var m = latestMonth(u), s = m && m.summary;
+    h += '<div class="card unit"><h3>' + esc(u.name) + '</h3><div class="sub">' + (m ? 'Último controle mensal: ' + mLabel(m) : 'Sem controle mensal') + '</div>';
+    if (s) {
+      h += '<div class="row"><span>Dias com registro</span><b>' + s.measured + ' de ' + s.totalDays + '</b></div>';
+      h += '<div class="row"><span>Conformidade pH (média ' + fmt(s.phAvg) + ')</span><b class="' + pctCls(s.pctPh) + '">' + pct(s.pctPh) + '</b></div>';
+      h += '<div class="row"><span>Conformidade cloro (média ' + fmt(s.clAvg) + ' mg/L)</span><b class="' + pctCls(s.pctCl) + '">' + pct(s.pctCl) + '</b></div>';
+      labels.push(u.name); dPh.push(s.pctPh == null ? null : Math.round(s.pctPh * 100)); dCl.push(s.pctCl == null ? null : Math.round(s.pctCl * 100));
+    }
+    u.semesters.forEach(function (sm) { h += '<div class="row"><span>' + esc(sm.label) + ' – análise microbiológica</span>' + badge(sm.eval.overall) + '</div>'; });
+    h += '</div>';
+  });
+  h += '</div>';
+
+  if (labels.length) {
+    h += '<h2>Conformidade no último mês de cada unidade (%)</h2><div class="card"><div class="chart"><canvas id="chGeral"></canvas></div></div>';
+    queue.push(function () {
+      mkChart('chGeral', { type: 'bar', data: { labels: labels, datasets: [
+        { label: 'pH', data: dPh, backgroundColor: '#0b6fa4' }, { label: 'Cloro', data: dCl, backgroundColor: '#43b3d9' } ] },
+        options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } } });
+    });
+  }
+
+  var alerts = [];
+  units.forEach(function (u) { u.months.forEach(function (m) { m.days.forEach(function (d) {
+    var p = [];
+    if (d.phOk === false) p.push('pH ' + fmt(d.ph));
+    if (d.clOk === false) p.push('cloro ' + fmt(d.cl) + ' mg/L');
+    if (d.clear === false) p.push('água sem limpidez');
+    if (d.clean === false) p.push('matérias flutuantes/detritos');
+    if (p.length) alerts.push({ u: u.name, d: d, iso: d.iso || '', p: p.join(', ') });
+  }); }); });
+  alerts.sort(function (a, b) { return a.iso < b.iso ? 1 : -1; });
+  h += '<h2>Não conformidades diárias recentes</h2><div class="card">';
+  if (!alerts.length) h += '<div class="ok"><b>Nenhuma não conformidade registrada.</b></div>';
+  else {
+    h += '<div class="scroll"><table><tr><th>Unidade</th><th>Data</th><th>Ocorrência</th><th>Observações</th></tr>';
+    alerts.slice(0, 30).forEach(function (a) { h += '<tr><td>' + esc(a.u) + '</td><td>' + esc(a.d.date) + '</td><td class="bad">' + esc(a.p) + '</td><td>' + esc(a.d.obs) + '</td></tr>'; });
+    h += '</table></div>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- Controle mensal ---------- */
+function viewMensal() {
+  var u = getUnit(S.unit);
+  if (!u || !u.months.length) return '<div class="empty">Esta unidade ainda não possui meses de controle mensal.</div>';
+  var m = u.months.filter(function (x) { return mKey(x) === S.month; })[0] || latestMonth(u), s = m.summary, L = D.limits;
+  var h = '<h2>' + esc(u.name) + ' — ' + mLabel(m) + '</h2><div class="grid">';
+  function kpi(l, v, sub, c) { return '<div class="card kpi"><div class="l">' + l + '</div><div class="v ' + (c || '') + '">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; }
+  h += kpi('Dias com registro', s.measured + ' / ' + s.totalDays, s.pending ? s.pending + ' dia(s) sem registro até hoje' : 'Sem pendências', s.pending ? 'warn' : '');
+  h += kpi('pH médio', fmt(s.phAvg), 'mín ' + fmt(s.phMin) + ' · máx ' + fmt(s.phMax) + ' (legal ' + fmt(L.phMin) + '–' + fmt(L.phMax) + ')');
+  h += kpi('Cloro médio (mg/L)', fmt(s.clAvg), 'mín ' + fmt(s.clMin) + ' · máx ' + fmt(s.clMax) + ' (legal ' + fmt(L.clMin) + '–' + fmt(L.clMax) + ')');
+  h += kpi('Conformidade pH', pct(s.pctPh), s.phOkDays + ' de ' + s.phCount + ' dias', pctCls(s.pctPh));
+  h += kpi('Conformidade cloro', pct(s.pctCl), s.clOkDays + ' de ' + s.clCount + ' dias', pctCls(s.pctCl));
+  h += kpi('Limpidez da água', pct(s.pctClear), s.clearYes + ' de ' + s.clearAnswered + ' dias', pctCls(s.pctClear));
+  h += kpi('Sem matérias flutuantes/detritos', pct(s.pctClean), s.cleanYes + ' de ' + s.cleanAnswered + ' dias', pctCls(s.pctClean));
+  h += '</div>';
+
+  h += '<h2>Evolução diária</h2><div class="grid2"><div class="card"><b>pH</b><div class="chart"><canvas id="chPh"></canvas></div></div>' +
+       '<div class="card"><b>Cloro residual livre (mg/L)</b><div class="chart"><canvas id="chCl"></canvas></div></div></div>';
+  var labels = m.days.map(function (d) { return d.day; });
+  function line(id, key, okKey, min, max, color, smin, smax) {
+    queue.push(function () {
+      var vals = m.days.map(function (d) { return d[key]; });
+      var pc = m.days.map(function (d) { return d[okKey] === false ? '#c62828' : color; });
+      mkChart(id, { type: 'line', data: { labels: labels, datasets: [
+        { label: 'Medição', data: vals, borderColor: color, backgroundColor: color, pointBackgroundColor: pc, pointBorderColor: pc, pointRadius: 5, spanGaps: true, tension: .2 },
+        { label: 'Mínimo legal', data: labels.map(function () { return min; }), borderColor: '#c62828', borderDash: [6, 4], pointRadius: 0 },
+        { label: 'Máximo legal', data: labels.map(function () { return max; }), borderColor: '#c62828', borderDash: [6, 4], pointRadius: 0 } ] },
+        options: { maintainAspectRatio: false, scales: { y: { suggestedMin: smin, suggestedMax: smax }, x: { title: { display: true, text: 'Dia' } } } } });
+    });
+  }
+  line('chPh', 'ph', 'phOk', L.phMin, L.phMax, '#0b6fa4', 6.8, 8.2);
+  line('chCl', 'cl', 'clOk', L.clMin, L.clMax, '#2a9d8f', 0, 3.5);
+
+  if (u.months.length > 1) {
+    h += '<h2>Conformidade por mês (%)</h2><div class="card"><div class="chart"><canvas id="chEvo"></canvas></div></div>';
+    queue.push(function () {
+      mkChart('chEvo', { type: 'bar', data: { labels: u.months.map(mLabel), datasets: [
+        { label: 'pH', data: u.months.map(function (x) { return x.summary.pctPh == null ? null : Math.round(x.summary.pctPh * 100); }), backgroundColor: '#0b6fa4' },
+        { label: 'Cloro', data: u.months.map(function (x) { return x.summary.pctCl == null ? null : Math.round(x.summary.pctCl * 100); }), backgroundColor: '#43b3d9' } ] },
+        options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } } });
+    });
+  }
+
+  h += '<h2>Registros do mês</h2><div class="card"><div class="scroll"><table><tr><th>Dia</th><th>Data</th><th>Hora</th><th>pH</th><th>Cloro (mg/L)</th><th>Limpidez</th><th>Sem detritos</th><th>Responsável</th><th>Observações</th></tr>';
+  var rows = m.days;
+  rows.forEach(function (d) {
+    h += '<tr><td>' + d.day + '</td><td>' + esc(d.date) + '</td><td>' + (esc(d.time) || '—') + '</td>' +
+      '<td class="' + (d.phOk === false ? 'bad' : '') + '">' + fmt(d.ph) + '</td><td class="' + (d.clOk === false ? 'bad' : '') + '">' + fmt(d.cl) + '</td>' +
+      '<td class="' + (d.clear === false ? 'bad' : '') + '">' + (d.clear == null ? '—' : d.clear ? 'Sim' : 'Não') + '</td>' +
+      '<td class="' + (d.clean === false ? 'bad' : '') + '">' + (d.clean == null ? '—' : d.clean ? 'Sim' : 'Não') + '</td>' +
+      '<td>' + (esc(d.resp) || '—') + '</td><td>' + esc(d.obs) + '</td></tr>';
+  });
+  if (!rows.length) h += '<tr><td colspan="9" style="text-align:center;color:#6b7c89">Nenhuma medição lançada neste mês.</td></tr>';
+  return h + '</table></div><div class="note">Valores fora do limite legal aparecem em vermelho. "—" indica campo ainda em branco.</div></div>';
+}
+
+/* ---------- Controle semestral ---------- */
+function viewSemestral() {
+  var h = '', any = false;
+  selUnits().forEach(function (u) {
+    if (!u.semesters.length) return;
+    any = true;
+    h += '<h2>' + esc(u.name) + '</h2><div class="grid2">';
+    u.semesters.forEach(function (sm) {
+      var e = sm.eval;
+      h += '<div class="card unit"><h3>' + esc(sm.label) + ' <span class="note">' + esc(sm.period) + '</span> ' + badge(e.overall) + '</h3>';
+      h += '<div class="sub">Amostras com resultado: ' + e.filled + ' de ' + e.n + ' (mínimo legal: ' + D.limits.minSamples + ')</div>';
+      h += '<div class="row"><span>Grupo coliforme (Art. 13º, II, a)</span>' + badge(e.colResult) + '</div>';
+      h += '<div class="row"><span>Bactérias heterotróficas (c)</span>' + badge(e.hetResult) + '</div>';
+      h += '<div class="row"><span><i>Staphylococcus aureus</i> (b)</span>' + badge(e.staphResult) + '</div>';
+      h += '<div class="row"><span>Ausência de coliformes totais</span><b>' + pct(e.pctCt) + '</b></div>';
+      h += '<div class="row"><span>Ausência de coliformes termotolerantes</span><b>' + pct(e.pctTt) + '</b></div>';
+      h += '<div class="row"><span>Heterotróficas &lt; ' + D.limits.hetLimit + ' UFC</span><b>' + pct(e.pctHet) + '</b></div>';
+      h += '<div class="scroll" style="margin-top:10px"><table><tr><th>Nº</th><th>Coleta</th><th>Ponto</th><th>Col. totais</th><th>Termotol.</th><th>Heterotr.</th><th>S. aureus</th><th>Laudo</th></tr>';
+      sm.samples.forEach(function (s) {
+        function c(v) { return v == null ? '—' : v; }
+        h += '<tr><td>' + s.n + '</td><td>' + esc(s.date) + '</td><td>' + esc(s.point) + '</td>' +
+          '<td class="' + (s.ct > 0 ? 'bad' : '') + '">' + c(s.ct) + '</td><td class="' + (s.tt > 0 ? 'bad' : '') + '">' + c(s.tt) + '</td>' +
+          '<td class="' + (s.het >= D.limits.hetLimit ? 'bad' : '') + '">' + c(s.het) + '</td>' +
+          '<td class="' + (/^presente/i.test(s.staph) ? 'bad' : '') + '">' + esc(s.staph || '—') + '</td><td>' + esc(s.report || '—') + '</td></tr>';
+      });
+      h += '</table></div></div>';
+    });
+    h += '</div>';
+  });
+  if (!any) h = '<div class="empty">Nenhuma aba semestral encontrada (ex.: <b>S. Tamandaré</b>).</div>';
+  else h += '<div class="note">Critério (Art. 13º, II): coliformes e heterotróficas em ≥ 80% de 5 ou mais amostras; S. aureus ausente em todas. "Pendente" = laudo ainda não lançado.</div>';
+  return h;
+}
+
+load();
+</script>
+</body>
+</html>
