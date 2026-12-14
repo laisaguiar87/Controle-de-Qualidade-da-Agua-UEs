@@ -1150,26 +1150,55 @@
     carregarDados(false);
   });
 
-  function carregarDados(forcar) {
-    document.getElementById('loadingBox').style.display = 'block';
-    document.getElementById('errorBox').style.display = 'none';
-    document.getElementById('appContent').style.display = 'none';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwdOAh8qhEvSSxZnjdEVw5TRd9Tbm6raXYJV3-LFC9AZdc4gxaSJD1Q8t21EEh-V8I3/exec';
 
-    google.script.run
-      .withSuccessHandler(function (res) {
-        DADOS = res;
-        inicializarControles();
-        renderizarTudo();
-        document.getElementById('loadingBox').style.display = 'none';
-        document.getElementById('appContent').style.display = 'block';
-      })
-      .withFailureHandler(function (err) {
-        document.getElementById('loadingBox').style.display = 'none';
-        document.getElementById('errorBox').style.display = 'block';
-        document.getElementById('errorMsg').textContent = (err && err.message) ? err.message : String(err);
-      })
-      .obterDadosIndex(Boolean(forcar));
+function carregarDados(forcar) {
+  document.getElementById('loadingBox').style.display = 'block';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('appContent').style.display = 'none';
+
+  function aoCarregar(res) {
+    if (!res || res.ok === false) {
+      aoFalhar(new Error((res && res.error) ? res.error : 'Resposta inválida da API.'));
+      return;
+    }
+    DADOS = res;
+    inicializarControles();
+    renderizarTudo();
+    document.getElementById('loadingBox').style.display = 'none';
+    document.getElementById('appContent').style.display = 'block';
   }
+
+  function aoFalhar(err) {
+    document.getElementById('loadingBox').style.display = 'none';
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('errorMsg').textContent = (err && err.message) ? err.message : String(err);
+  }
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(aoCarregar)
+      .withFailureHandler(aoFalhar)
+      .obterDadosDashboard(Boolean(forcar));
+    return;
+  }
+
+  if (!API_URL || API_URL.indexOf('http') !== 0) {
+    aoFalhar(new Error('Configure a constante API_URL no arquivo index.html com a URL do seu Web App.'));
+    return;
+  }
+
+  const url = API_URL + '?api=1' + (forcar ? '&forcar=1' : '');
+  fetch(url)
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error('Erro HTTP ' + response.status + ' ao consultar a API do Apps Script.');
+      }
+      return response.json();
+    })
+    .then(aoCarregar)
+    .catch(aoFalhar);
+}
 
   function inicializarControles() {
     const meta = DADOS.meta || {};
